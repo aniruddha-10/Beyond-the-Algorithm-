@@ -37,7 +37,8 @@ js/state.js             shared filter state + filterAds()
 js/metrics.js           metric definitions + pooled/balanced computation
 js/theme.js             platform colours, relevance colour ramp, fixed category orders
 js/tooltip.js           shared tooltip
-js/filters.js, cards.js filter bar and summary cards
+js/filters.js           filter bar: people pills, platform switch, day timeline (drag to pick dates), category, count, reset
+js/cards.js             summary cards
 js/charts/*.js          one file per chart, one owner per file
 ```
 
