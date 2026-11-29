@@ -29,17 +29,23 @@ const views = [
 // new values. Resizes, theme changes and the first draw are instant.
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-function render(animate = false) {
+// intro = true only for the very first draw: numbers count up and the dots fly into place
+// while the panels rise in (CSS under body.is-intro).
+function render(animate = false, intro = false) {
   const state = getState();
   const rows = filterAds(ads, state);
-  for (const view of views) view.update({ rows, ads, state, animate: animate && !reduceMotion });
+  for (const view of views) {
+    view.update({ rows, ads, state, animate: animate && !reduceMotion, intro: intro && !reduceMotion });
+  }
 }
 
 setupPanels(() => render(false));
 onChange(() => render(true));
 window.addEventListener("resize", debounce(() => render(false), 150));
 window.addEventListener("themechange", () => render(false)); // fired by site.js (toggle or OS change)
-render(false);
+render(false, true);
+// The entrance runs once per visit; drop the class afterwards so nothing replays (e.g. after Explore).
+setTimeout(() => document.body.classList.remove("is-intro"), reduceMotion ? 0 : 2600);
 
 function debounce(fn, ms) {
   let t;

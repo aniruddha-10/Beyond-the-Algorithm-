@@ -476,6 +476,29 @@ select, input[type="date"] {
 
 
 
+/* ---- Intro: the dashboard assembles itself once per visit ----
+   body.is-intro is set in the HTML and removed by main.js after ~2.6s, so nothing replays later. */
+.panel:nth-child(1) { --intro-delay: 380ms; }
+.panel:nth-child(2) { --intro-delay: 470ms; }
+.panel:nth-child(3) { --intro-delay: 560ms; }
+.panel:nth-child(4) { --intro-delay: 650ms; }
+.panel:nth-child(5) { --intro-delay: 740ms; }
+.card:nth-child(2) { --i: 1; }
+.card:nth-child(3) { --i: 2; }
+.card:nth-child(4) { --i: 3; }
+.is-intro .site-title { animation: intro-rise .7s cubic-bezier(.2, .7, .2, 1) both; }
+.is-intro .card { animation: intro-rise .6s cubic-bezier(.2, .7, .2, 1) both; animation-delay: calc(120ms + var(--i, 0) * 80ms); }
+.is-intro .filter-bar { animation: intro-rise .6s cubic-bezier(.2, .7, .2, 1) 260ms both; }
+.is-intro .panel { animation: intro-rise .7s cubic-bezier(.2, .7, .2, 1) both; animation-delay: var(--intro-delay); }
+/* Each chart is revealed left to right just after its panel lands; the waffle's dots fly in instead (waffle.js). */
+.is-intro .chart-plot > svg { animation: intro-wipe .9s cubic-bezier(.6, 0, .2, 1) both; animation-delay: calc(var(--intro-delay, 400ms) + 250ms); }
+.is-intro #chart-waffle .chart-plot > svg { animation: none; }
+@keyframes intro-rise { from { opacity: 0; transform: translateY(16px); } }
+@keyframes intro-wipe { from { clip-path: inset(-40px 100% -40px -40px); } to { clip-path: inset(-40px -40px -40px -40px); } }
+@media (prefers-reduced-motion: reduce) {
+  .is-intro .site-title, .is-intro .card, .is-intro .filter-bar, .is-intro .panel, .is-intro .chart-plot > svg { animation: none; }
+}
+
 /* ---- One screen: on a laptop or desktop, everything fits the window, no scrolling ---- */
 @media (min-width: 1100px) and (min-height: 660px) {
   body.page-dashboard { height: 100vh; display: flex; flex-direction: column; }

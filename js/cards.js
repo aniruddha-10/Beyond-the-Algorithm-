@@ -11,7 +11,7 @@ export function createCards(container, ads) {
   const previous = new Map(); // label → last numeric value, so numbers count from old to new
 
   return {
-    update({ rows, state, animate }) {
+    update({ rows, state, animate, intro }) {
       const peopleCount = new Set(rows.map((d) => d.participant)).size;
       const cards = [
         {
@@ -45,12 +45,20 @@ export function createCards(container, ads) {
         .on("mouseleave", hideTooltip);
 
       const value = card.select(".card-value");
-      if (animate) {
+      if (intro) {
+        // First visit: count up from zero as each card rises in (delays match the CSS stagger).
+        value.text((d) => d.format(0)).transition().delay((d, i) => 200 + i * 80).duration(1100).ease(d3.easeCubicOut)
+          .textTween((d) => {
+            if (!Number.isFinite(d.value)) return () => d.format(d.value);
+            const i = d3.interpolateNumber(0, d.value);
+            return (t) => d.format(roundLike(d.value, i(t)));
+          });
+      } else if (animate) {
         value.transition().duration(700).ease(d3.easeCubicOut).textTween((d) => {
           const from = previous.get(d.label);
           if (!Number.isFinite(from) || !Number.isFinite(d.value)) return () => d.format(d.value);
           const i = d3.interpolateNumber(from, d.value);
-          return (t) => d.format(i(t));
+          return (t) => d.format(roundLike(d.value, i(t)));
         });
       } else {
         value.interrupt().text((d) => d.format(d.value));
@@ -59,3 +67,6 @@ export function createCards(container, ads) {
     },
   };
 }
+
+// While counting, whole-number cards (ads shown) stay whole instead of showing decimals.
+const roundLike = (target, v) => (Number.isInteger(target) ? Math.round(v) : v);

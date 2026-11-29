@@ -89,7 +89,7 @@ export function createWaffle(container) {
   const dotLayer = svg.append("g");
   const caption = root.append("p").attr("class", "chart-note chart-note-wrap").attr("aria-live", "polite");
 
-  // change: "view" (button), "filter" (data changed) or null (resize, theme, first draw).
+  // change: "intro" (first visit), "view" (button), "filter" (data changed) or null (resize, theme).
   function draw({ rows }, change) {
     const spec = VIEWS[view];
     switcher.selectAll("button").attr("aria-checked", (k) => k === view).classed("is-on", (k) => k === view);
@@ -120,14 +120,16 @@ export function createWaffle(container) {
     });
 
     const animate = change && !reduceMotion;
-    const t = svg.transition().duration(!animate ? 0 : change === "view" ? 1000 : 650).ease(d3.easeCubicInOut);
+    const t = svg.transition().duration(!animate ? 0 : change === "filter" ? 650 : 1000).ease(d3.easeCubicInOut);
+    const intro = animate && change === "intro"; // dots start scattered and grey, then settle into the waffles
     const r = g.s * 0.38;
 
     dotLayer.selectAll("circle").data(rows, (d) => d.id).join(
       (enter) => enter.append("circle")
-        .attr("cx", (d) => pos.get(d.id).x).attr("cy", (d) => pos.get(d.id).y)
-        .attr("r", animate ? 0 : r)
-        .style("fill", spec.fill)
+        .attr("cx", (d) => (intro ? Math.random() * width : pos.get(d.id).x))
+        .attr("cy", (d) => (intro ? Math.random() * height : pos.get(d.id).y))
+        .attr("r", animate && !intro ? 0 : r)
+        .style("fill", intro ? "var(--neutral)" : spec.fill)
         .on("mousemove", (event, d) => showTooltip(event, tooltipFor(d)))
         .on("mouseleave", hideTooltip),
       (update) => update,
@@ -135,7 +137,7 @@ export function createWaffle(container) {
     )
       .transition(t)
       // A view change ripples across the dots, like the old intro; a filter change moves them together.
-      .delay((d, i) => (animate && change === "view" ? (i % 60) * 5 + Math.floor(i / 60) * 22 : 0))
+      .delay((d, i) => (intro ? 900 : 0) + (animate && change !== "filter" ? (i % 60) * 5 + Math.floor(i / 60) * 22 : 0))
       .attr("cx", (d) => pos.get(d.id).x)
       .attr("cy", (d) => pos.get(d.id).y)
       .attr("r", r)
@@ -157,7 +159,7 @@ export function createWaffle(container) {
   return {
     update(args) {
       last = args;
-      draw(args, args.animate ? "filter" : null);
+      draw(args, args.intro ? "intro" : args.animate ? "filter" : null);
     },
   };
 }
