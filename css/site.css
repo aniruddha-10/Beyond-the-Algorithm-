@@ -232,7 +232,7 @@ a { color: inherit; }
 }
 .story-head { grid-area: head; }
 .story-foot { grid-area: foot; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; font-size: 12.5px; color: var(--text-muted); }
-.story-foot p { max-width: 72ch; }
+.story-foot p { max-width: 120ch; }
 .story-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .story-foot .btn-lg, .story-actions .btn-lg { padding: 10px 18px; font-size: 14px; }
 
@@ -300,7 +300,7 @@ a.story-card:hover .card-go .arrow { transform: translateX(3px); }
 
 /* Numbers written out as text rows inside a card */
 .figures { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
-.figures li { display: grid; grid-template-columns: 4.2ch minmax(0, 1fr); align-items: baseline; gap: 10px; }
+.figures li { display: grid; grid-template-columns: 4.2rem minmax(0, 1fr); align-items: baseline; gap: 10px; }
 .figures b { font-family: var(--font-serif); font-weight: 400; font-size: 28px; line-height: 1; font-variant-numeric: tabular-nums; }
 .figures span { font-size: 14px; color: var(--text-secondary); }
 .figures small { color: var(--text-muted); font-size: 12px; margin-left: 4px; }
@@ -336,8 +336,11 @@ a.story-card:hover .card-go .arrow { transform: translateX(3px); }
 }
 .story-intro .phone { grid-area: phone; align-self: center; }
 .story-intro .story-head { align-self: center; }
-.story-intro .story-lede { font-size: clamp(16px, 1.4vw, 19px); line-height: 1.55; max-width: 36em; }
+.story-intro .story-lede, .story-findings .story-lede { font-size: clamp(16px, 1.4vw, 19px); line-height: 1.55; max-width: 36em; }
+.story-findings .story-lede { max-width: 52em; }
+.story-card > .kicker { display: block; }
 .story-lede strong { color: var(--text-primary); font-weight: 600; }
+.story-lede strong.gradient-text { color: transparent; font-weight: 700; }
 
 /* Highlighter on the phrases worth reading first; it sweeps in when the block appears */
 mark.hl {
