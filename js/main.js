@@ -8,7 +8,7 @@ import { setupPanels } from "./panels.js";
 import { createTreemap } from "./charts/treemap.js";
 import { createButterfly } from "./charts/butterfly.js";
 import { createDumbbell } from "./charts/dumbbell.js";
-import { createLikert } from "./charts/likert.js";
+import { createWaffle } from "./charts/waffle.js";
 import { createReasonMatrix } from "./charts/reasonMatrix.js";
 
 const ads = await d3.json("data/ads.json");
@@ -21,7 +21,7 @@ const views = [
   createTreemap(document.getElementById("chart-treemap"), { brands }),
   createButterfly(document.getElementById("chart-butterfly")),
   createDumbbell(document.getElementById("chart-dumbbell")),
-  createLikert(document.getElementById("chart-likert")),
+  createWaffle(document.getElementById("chart-waffle")),
   createReasonMatrix(document.getElementById("chart-reason")),
 ];
 
