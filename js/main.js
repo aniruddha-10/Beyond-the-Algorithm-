@@ -9,7 +9,7 @@ import { createTreemap } from "./charts/treemap.js";
 import { createButterfly } from "./charts/butterfly.js";
 import { createDumbbell } from "./charts/dumbbell.js";
 import { createWaffle } from "./charts/waffle.js";
-import { createReasonMatrix } from "./charts/reasonMatrix.js";
+import { createFlow } from "./charts/flow.js";
 
 const ads = await d3.json("data/ads.json");
 const brands = await d3.json("data/brands.json");
@@ -22,7 +22,7 @@ const views = [
   createButterfly(document.getElementById("chart-butterfly")),
   createDumbbell(document.getElementById("chart-dumbbell")),
   createWaffle(document.getElementById("chart-waffle")),
-  createReasonMatrix(document.getElementById("chart-reason")),
+  createFlow(document.getElementById("chart-flow")),
 ];
 
 // animate = true only when the data changed (a filter), so charts glide to their

@@ -51,7 +51,7 @@ js/charts/*.js          one file per chart, one owner per file
 | Butterfly: Instagram vs YouTube | `js/charts/butterfly.js` | RQ1 | TBD |
 | Dumbbell: each person, both platforms | `js/charts/dumbbell.js` | RQ4 | TBD |
 | Waffle: every ad as a dot, by interest match and relevance | `js/charts/waffle.js` | RQ2 | TBD |
-| Matrix: reason × relevance × intrusive | `js/charts/reasonMatrix.js` | RQ3 | TBD |
+| Alluvial: connection → relevance → too personal | `js/charts/flow.js` | RQ3 | TBD |
 | Shell: filters, cards, state, styling | `js/*.js`, `css/` | n/a | TBD |
 
 All five charts are built. `js/charts/placeholder.js` is no longer used by any chart and can be deleted or kept for future panels.
@@ -143,4 +143,4 @@ Already enabled: Pages serves `main` / `/ (root)`. The site updates a minute or 
 
 ## GenAI note for the report
 
-The repo scaffold (data-prep script, filter bar, summary cards, shared state/metrics/theme modules, chart placeholders and this README) was generated with Claude Code, as were the intro and findings pages, the site theme and the one-screen dashboard layout. All five charts (treemap, butterfly, dumbbell, waffle and the reason matrix) were also generated with Claude Code, the last two from designs written by the team. List any other GenAI use in the Contributions section.
+The repo scaffold (data-prep script, filter bar, summary cards, shared state/metrics/theme modules, chart placeholders and this README) was generated with Claude Code, as were the intro and findings pages, the site theme and the one-screen dashboard layout. All five charts (treemap, butterfly, dumbbell, waffle and the alluvial flow) were also generated with Claude Code, the last two from designs written by the team. List any other GenAI use in the Contributions section.

@@ -34,9 +34,6 @@ export function intrusiveColor(rate) {
   return d3.interpolateLab(lo, hi)(Math.max(0, Math.min(1, rate)));
 }
 
-/** Readable text colour on top of a fill. */
-export const inkOn = (fill) => (d3.lab(fill).l < 58 ? "#ffffff" : "#1b1b1a");
-
 // Fixed orders from the proposal's data dictionary.
 export const PLACEMENTS = {
   Instagram: ["Feed", "Reels", "Stories"],
