@@ -54,7 +54,7 @@ js/charts/*.js          one file per chart, one owner per file
 | Matrix: reason × relevance × intrusive | `js/charts/reasonMatrix.js` | RQ3 | TBD |
 | Shell: filters, cards, state, styling | `js/*.js`, `css/` | n/a | TBD |
 
-The treemap, butterfly and dumbbell charts are built. The two unbuilt chart files start with a to-do list from the proposal, and the placeholder in the browser shows the same list.
+All five charts are built. `js/charts/placeholder.js` is no longer used by any chart and can be deleted or kept for future panels.
 
 ## The chart contract
 
@@ -143,4 +143,4 @@ Already enabled: Pages serves `main` / `/ (root)`. The site updates a minute or 
 
 ## GenAI note for the report
 
-The repo scaffold (data-prep script, filter bar, summary cards, shared state/metrics/theme modules, chart placeholders and this README) was generated with Claude Code, as were the intro and findings pages, the site theme and the one-screen dashboard layout. The treemap, butterfly and dumbbell charts were also generated with Claude Code. The remaining charts are built by their owners. List any other GenAI use in the Contributions section.
+The repo scaffold (data-prep script, filter bar, summary cards, shared state/metrics/theme modules, chart placeholders and this README) was generated with Claude Code, as were the intro and findings pages, the site theme and the one-screen dashboard layout. All five charts (treemap, butterfly, dumbbell, diverging bars and the reason matrix) were also generated with Claude Code, the last two from designs written by the team. List any other GenAI use in the Contributions section.
