@@ -28,6 +28,7 @@ css/style.css           dashboard-only layout
 data/ads.json           cleaned ads, one record per ad (generated, committed)
 data/brands.json        brand counts by category + platform, never by person (generated, committed)
 data/raw/               original spreadsheet, NOT committed (gitignored)
+img/                    Instagram and YouTube logos (simple SVGs, used to label the platforms)
 scripts/prepare_data.py spreadsheet → JSON
 scripts/brand_aliases.csv  brand spelling fixes, edit and re-run the script
 js/site.js              every page: theme toggle, nav, reveal-on-scroll, count-up numbers

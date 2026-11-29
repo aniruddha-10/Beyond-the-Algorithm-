@@ -12,7 +12,7 @@ renderFeed(document.getElementById("feed"), ads);
 function renderFeed(el, ads) {
   const sample = d3.range(3, ads.length, 27).map((i) => ads[i]).slice(0, 12);
   const card = (d) => `<article class="ad-card" style="--plat:${platformColor(d.platform)}">
-      <div class="ad-top"><span class="ad-avatar"></span><span><strong>${d.platform}</strong> · ${d.placement}</span><span class="ad-sponsored">Sponsored</span></div>
+      <div class="ad-top"><img class="ad-avatar" src="img/${d.platform === "Instagram" ? "instagram" : "youtube"}.svg" alt=""><span><strong>${d.platform}</strong> · ${d.placement}</span><span class="ad-sponsored">Sponsored</span></div>
       <div class="ad-media">${d.category}</div>
       <div class="ad-why"><b>Why we think we saw it:</b> ${d.reason}</div>
       <div class="ad-foot">

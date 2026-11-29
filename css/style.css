@@ -53,7 +53,7 @@
   color: var(--text-muted);
 }
 :where(.filter-bar button) { font: inherit; color: inherit; cursor: pointer; }
-.swatch { width: 9px; height: 9px; border-radius: 3px; display: inline-block; flex: none; }
+.seg-logo { height: 14px; width: auto; flex: none; }
 
 /* People: pills that fill in when on; the thin bar is how many ads that person has under the other filters */
 .person {
@@ -238,6 +238,7 @@
   .filter-group .filter-label { display: none; }
   .person { min-width: 34px; padding-inline: 7px; }
   .timeline-svg { width: 112px; }
+  .seg button { padding: 0 7px; gap: 5px; }
   .date-label { min-width: 0; padding-inline: 6px; }
 }
 

@@ -3,7 +3,6 @@
 // (including a chart, e.g. clicking a treemap tile sets the category).
 import * as d3 from "./d3.js";
 import { PARTICIPANTS, PLATFORMS, getState, setState, resetState, onChange, filterAds } from "./state.js";
-import { platformColor } from "./theme.js";
 import { showTooltip, hideTooltip } from "./tooltip.js";
 
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -63,8 +62,8 @@ export function createFilters(container, ads) {
   // ---- Platform: one segmented switch ----
   segmented({ aria: "Platform" }, [
     { label: "Both", value: PLATFORMS },
-    { label: "Instagram", value: ["Instagram"], swatch: platformColor("Instagram") },
-    { label: "YouTube", value: ["YouTube"], swatch: platformColor("YouTube") },
+    { label: "Instagram", value: ["Instagram"], logo: "img/instagram.svg" },
+    { label: "YouTube", value: ["YouTube"], logo: "img/youtube.svg" },
   ], (d, s) => sameList(d.value, s.platforms), (d) => setState({ platforms: [...d.value] }));
 
   // ---- Days: ads per day; drag across it to pick a date range ----
@@ -224,7 +223,7 @@ export function createFilters(container, ads) {
     const buttons = seg.selectAll("button").data(options).join("button")
       .attr("type", "button")
       .attr("role", "radio")
-      .html((d) => `${d.swatch ? `<span class="swatch" style="background:${d.swatch}"></span>` : ""}${d.label}`)
+      .html((d) => `${d.logo ? `<img class="seg-logo" src="${d.logo}" alt="">` : ""}${d.label}`)
       .on("click", (event, d) => { if (!isOn(d, getState())) pick(d); });
     buttons.filter((d) => d.tip)
       .on("mousemove", (event, d) => showTooltip(event, d.tip))

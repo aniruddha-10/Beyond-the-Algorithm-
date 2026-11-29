@@ -452,6 +452,36 @@ a.story-card:hover .card-go { transform: translateX(3px); }
   animation: bob 8s ease-in-out infinite;
 }
 @keyframes bob { 50% { transform: rotate(3deg) translateY(-12px); } }
+/* App icons floating beside the phone */
+.phone { position: relative; }
+.app-badge {
+  position: absolute;
+  z-index: 2;
+  filter: drop-shadow(0 10px 18px rgb(0 0 0 / .28));
+  animation: badge-float 6s ease-in-out infinite;
+}
+.app-badge-ig { top: 9%; left: -34px; width: 66px; height: 66px; border-radius: 18px; --tilt: -12deg; }
+.app-badge-yt {
+  bottom: 12%;
+  right: -36px;
+  display: grid;
+  place-items: center;
+  width: 70px;
+  height: 70px;
+  border-radius: 19px;
+  background: #fff;
+  --tilt: 10deg;
+  animation-delay: -3s;
+}
+.app-badge-yt img { width: 44px; }
+.app-badge { transform: rotate(var(--tilt)); }
+@keyframes badge-float { 50% { transform: rotate(var(--tilt)) translateY(-10px); } }
+
+/* Platform logos inline with text (they carry no meaning the text doesn't already give) */
+.logo-inline { display: inline-block; height: .95em; width: auto; vertical-align: -.13em; margin: 0 .25em 0 .05em; border-radius: .24em; }
+.kicker-logos { margin-left: 8px; font-size: 13px; letter-spacing: 0; text-transform: none; white-space: nowrap; }
+.kicker-logos .logo-inline { margin-inline: .2em; }
+.versus .who { display: inline-flex; align-items: center; }
 .phone-screen {
   position: relative;
   height: 100%;
@@ -474,7 +504,7 @@ a.story-card:hover .card-go { transform: translateX(3px); }
 }
 .ad-top { display: flex; align-items: center; gap: 8px; color: var(--text-secondary); }
 .ad-top strong { color: var(--text-primary); font-weight: 600; }
-.ad-avatar { width: 24px; height: 24px; border-radius: 50%; background: var(--plat); flex: none; }
+.ad-avatar { width: 22px; height: 22px; object-fit: contain; flex: none; }
 .ad-sponsored { margin-left: auto; font-family: var(--font-label); font-size: 10px; color: var(--text-muted); }
 .ad-media {
   height: 112px;
@@ -529,6 +559,9 @@ a.story-card:hover .card-go { transform: translateX(3px); }
   .story-intro { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "phone" "questions" "foot"; }
   .questions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .phone { transform: none; animation: none; height: 460px; justify-self: center; }
+  .app-badge-ig { left: -12px; width: 54px; height: 54px; }
+  .app-badge-yt { right: -12px; width: 58px; height: 58px; }
+  .app-badge-yt img { width: 36px; }
 }
 @media (max-width: 720px) {
   .questions, .story-facts { grid-template-columns: minmax(0, 1fr); }
@@ -542,7 +575,7 @@ a.story-card:hover .card-go { transform: translateX(3px); }
 /* Respect reduced motion: no drifting, scrolling or sliding */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .glow span, .phone, .feed { animation: none; }
+  .glow span, .phone, .feed, .app-badge { animation: none; }
   .js .reveal mark.hl { transition: none; }
   .js .reveal { transform: none; transition: opacity .3s; }
   a.story-card:hover, .btn-primary:hover { transform: none; }
