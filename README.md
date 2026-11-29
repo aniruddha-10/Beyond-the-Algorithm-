@@ -22,7 +22,7 @@ Then open <http://localhost:8000> (intro) or <http://localhost:8000/dashboard.ht
 ```
 index.html              intro: the question, how we collected the data, the four research questions (text and icons, no charts)
 dashboard.html          the dashboard: header (title + cards), filter bar, five panels
-findings.html           conclusion: the answer to "how personalized are our ads?" and three takeaways (text only; the charts live on the dashboard)
+findings.html           conclusion: the answer to "how personalized are our ads?" as six big numbers; each opens a card with the story (no charts)
 css/site.css            shared theme for all pages: colours (light + dark), fonts, nav, buttons, tooltip, story-page layout
 css/style.css           dashboard-only layout
 data/ads.json           cleaned ads, one record per ad (generated, committed)
@@ -33,6 +33,7 @@ scripts/prepare_data.py spreadsheet → JSON
 scripts/brand_aliases.csv  brand spelling fixes, edit and re-run the script
 js/site.js              every page: theme toggle, nav, reveal-on-scroll, count-up numbers
 js/landing.js           intro page: the scrolling phone feed of sample ads
+js/findings.js          findings page: opens each number's detail card (grows out of the tile)
 js/main.js              dashboard: loads data, wires filters/cards/charts
 js/state.js             shared filter state + filterAds()
 js/metrics.js           metric definitions + pooled/balanced computation
