@@ -8,7 +8,7 @@
   <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}document.documentElement.classList.add("js")</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400..700&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..650;1,9..144,400..650&family=Inter:wght@400..700&display=swap">
   <link rel="stylesheet" href="css/site.css">
 </head>
 <body class="page-story page-landing">
@@ -29,19 +29,23 @@
       <p class="eyebrow reveal">CPSC 482 · Group 10 · Fall 2026</p>
       <h1 class="story-title reveal" style="--delay: 60ms">Beyond the <em class="gradient-text">Algorithm</em></h1>
       <p class="story-lede reveal" style="--delay: 140ms">
-        How personalized are the ads we actually see? For 24 days, five of us logged every
-        Instagram and YouTube ad we came across and rated how personal each one felt.
+        <strong>How personalized are the ads we actually see?</strong> For 24 days, five of us logged
+        <mark class="hl">every Instagram and YouTube ad</mark> we scrolled past and rated
+        <mark class="hl">how personal each one felt</mark>.
       </p>
-      <div class="story-actions reveal" style="--delay: 200ms">
+      <ol class="steps reveal" style="--delay: 200ms" aria-label="How we did it">
+        <li><span class="step-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M12 7v7M9.5 11.5 12 14l2.5-2.5"/></svg></span>Scroll as usual</li>
+        <li><span class="step-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4.5H6.5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-13a2 2 0 0 0-2-2H16"/><rect x="8" y="2.5" width="8" height="4" rx="1"/><path d="M8.5 12h7M8.5 16h4.5"/></svg></span>Log and rate every ad</li>
+        <li><span class="step-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v17M5 20.5h14M6.5 7.5h11"/><path d="M6.5 7.5 3.5 14h6zM17.5 7.5l-3 6.5h6z"/></svg></span>Compare with interests we listed first</li>
+      </ol>
+      <div class="story-actions reveal" style="--delay: 260ms">
         <a class="btn btn-lg btn-primary" href="dashboard.html">Explore the dashboard <span class="arrow" aria-hidden="true">→</span></a>
         <a class="btn btn-lg btn-ghost" href="findings.html">Skip to the answer</a>
       </div>
-      <div class="story-stats reveal" style="--delay: 260ms">
+      <div class="story-stats reveal" style="--delay: 320ms">
         <div><div class="stat-num" data-count="356">356</div><div class="stat-label">ads logged</div></div>
-        <div><div class="stat-num" data-count="119">119</div><div class="stat-label">sessions</div></div>
+        <div><div class="stat-num" data-count="5">5</div><div class="stat-label">people</div></div>
         <div><div class="stat-num" data-count="24">24</div><div class="stat-label">days</div></div>
-        <div><div class="stat-num" data-count="5">5</div><div class="stat-label">participants</div></div>
-        <div><div class="stat-num" data-count="2">2</div><div class="stat-label">platforms</div></div>
       </div>
     </header>
 
@@ -49,72 +53,32 @@
       <div class="phone-screen"><div class="feed" id="feed"></div></div>
     </div>
 
-    <section class="story-card method reveal" style="--delay: 320ms" aria-labelledby="method-title">
-      <p class="kicker">How we did it</p>
-      <h2 id="method-title">We turned our own feeds into a dataset.</h2>
-      <div class="method-steps">
-        <div>
-          <div class="card-top">
-            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M12 7v7M9.5 11.5 12 14l2.5-2.5"/></svg></span>
-            <h3>Scroll</h3>
-          </div>
-          <p>We used Instagram and YouTube as usual, from October 10 to November 2, 2026.</p>
-        </div>
-        <div>
-          <div class="card-top">
-            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4.5H6.5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-13a2 2 0 0 0-2-2H16"/><rect x="8" y="2.5" width="8" height="4" rx="1"/><path d="M8.5 12h7M8.5 16h4.5"/></svg></span>
-            <h3>Log every ad</h3>
-          </div>
-          <p>In our own app: category, relevance (1–5), why we think we saw it, what we did, and whether it felt too personal.</p>
-        </div>
-        <div>
-          <div class="card-top">
-            <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v17M5 20.5h14M6.5 7.5h11"/><path d="M6.5 7.5 3.5 14h6zM17.5 7.5l-3 6.5h6z"/></svg></span>
-            <h3>Compare</h3>
-          </div>
-          <p>Each ad was checked against interests we locked in beforehand, then compared across apps and people.</p>
-        </div>
-      </div>
-    </section>
-
-    <section class="questions" aria-label="Our four research questions">
-      <a class="story-card reveal" style="--delay: 380ms" href="dashboard.html#panel-treemap">
-        <div class="card-top">
-          <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><rect x="3.5" y="3.5" width="10" height="10" rx="1.5"/><rect x="15.5" y="3.5" width="5" height="6" rx="1.5"/><rect x="15.5" y="11.5" width="5" height="9" rx="1.5"/><rect x="3.5" y="15.5" width="10" height="5" rx="1.5"/></svg></span>
-          <span class="kicker">RQ1 · Platforms</span>
-        </div>
-        <h3>Which kinds of ads do we see, and which app targets us better?</h3>
-        <span class="card-go">See it <span class="arrow" aria-hidden="true">→</span></span>
+    <section class="questions" aria-labelledby="questions-title">
+      <p class="kicker questions-label reveal" id="questions-title" style="--delay: 360ms">Four questions · click one to see it in the dashboard</p>
+      <a class="story-card reveal" style="--delay: 400ms" href="dashboard.html#panel-treemap">
+        <span class="kicker">RQ1 · Platforms</span>
+        <h3>Which app <mark class="hl">targets us better</mark>?</h3>
+        <span class="card-go" aria-hidden="true">→</span>
       </a>
-      <a class="story-card reveal" style="--delay: 420ms" href="dashboard.html#panel-likert">
-        <div class="card-top">
-          <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7.5-4.4-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.6-7.5 10-7.5 10Z"/></svg></span>
-          <span class="kicker">RQ2 · Interests</span>
-        </div>
-        <h3>Does matching our interests make an ad feel relevant?</h3>
-        <span class="card-go">See it <span class="arrow" aria-hidden="true">→</span></span>
+      <a class="story-card reveal" style="--delay: 440ms" href="dashboard.html#panel-likert">
+        <span class="kicker">RQ2 · Interests</span>
+        <h3>Does matching our interests make an ad <mark class="hl">feel relevant</mark>?</h3>
+        <span class="card-go" aria-hidden="true">→</span>
       </a>
-      <a class="story-card reveal" style="--delay: 460ms" href="dashboard.html#panel-reason">
-        <div class="card-top">
-          <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg></span>
-          <span class="kicker">RQ3 · Intrusiveness</span>
-        </div>
-        <h3>When does a relevant ad start to feel too personal?</h3>
-        <span class="card-go">See it <span class="arrow" aria-hidden="true">→</span></span>
+      <a class="story-card reveal" style="--delay: 480ms" href="dashboard.html#panel-reason">
+        <span class="kicker">RQ3 · Intrusiveness</span>
+        <h3>When does a relevant ad start to feel <mark class="hl">too personal</mark>?</h3>
+        <span class="card-go" aria-hidden="true">→</span>
       </a>
-      <a class="story-card reveal" style="--delay: 500ms" href="dashboard.html#panel-dumbbell">
-        <div class="card-top">
-          <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.8 5.5-4.8s4.9 1.8 5.5 4.8"/><circle cx="17" cy="9.5" r="2.5"/><path d="M16 14.4c2.4-.2 4.1 1.3 4.6 3.9"/></svg></span>
-          <span class="kicker">RQ4 · People</span>
-        </div>
-        <h3>Does Instagram beat YouTube for each of us?</h3>
-        <span class="card-go">See it <span class="arrow" aria-hidden="true">→</span></span>
+      <a class="story-card reveal" style="--delay: 520ms" href="dashboard.html#panel-dumbbell">
+        <span class="kicker">RQ4 · People</span>
+        <h3>Does Instagram beat YouTube <mark class="hl">for each of us</mark>?</h3>
+        <span class="card-go" aria-hidden="true">→</span>
       </a>
     </section>
 
     <footer class="story-foot">
-      <p>Self-reported observations from five participants (P1–P5); results describe this sample only and make no claim about what data either platform used to target an ad.</p>
-      <a class="btn btn-lg btn-ghost" href="findings.html">Read what we found <span class="arrow" aria-hidden="true">→</span></a>
+      <p>Self-reported by five participants (P1–P5). It shows how ads felt to us, not what data either platform used.</p>
     </footer>
   </main>
 
