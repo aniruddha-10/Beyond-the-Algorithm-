@@ -67,9 +67,9 @@ function flagView(button, on, off, flag, caption) {
   };
 }
 
-export function createWaffle(container) {
+export function createWaffle(container, { view: startView = "match" } = {}) {
   const root = d3.select(container);
-  let view = "match";
+  let view = startView;
   let last = null;
 
   const controls = root.append("div").attr("class", "chart-controls");
@@ -160,6 +160,12 @@ export function createWaffle(container) {
     update(args) {
       last = args;
       draw(args, args.intro ? "intro" : args.animate ? "filter" : null);
+    },
+    /** Rearrange the dots into another view (used by the story's steps). */
+    setView(key) {
+      if (key === view || !VIEWS[key]) return;
+      view = key;
+      if (last) draw(last, "view");
     },
   };
 }

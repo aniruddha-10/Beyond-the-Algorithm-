@@ -127,6 +127,7 @@ export function createTreemap(container, { brands }) {
         (exit) => (animate ? exit.transition(t).style("opacity", 0).remove() : exit.remove())
       )
       .attr("role", "button")
+      .attr("data-key", (d) => d.data.category) // the story can focus tiles by category
       .attr("aria-pressed", (d) => String(d.data.category === state.category))
       .attr("aria-label", (d) => labelFor(d.data, total))
       .classed("is-other", (d) => d.data.category === OTHER);

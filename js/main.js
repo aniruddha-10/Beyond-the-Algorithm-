@@ -1,54 +1,369 @@
-// Entry point: load data, build the filter bar, cards and charts, and
-// re-render everything whenever the filters, theme or window size change.
+// The story page, "Who knows you better?":
+//   1. a guessing game (which app targets you better; how many of 10 ads feel made for you),
+//   2. five acts that alternate animated scenes with chapters (a pinned chart whose
+//      highlights change as text steps scroll past the middle of the screen),
+//   3. reveals of your guesses along the way, a "which one of us are you?" quiz,
+//   4. a finale with your scorecard.
 import * as d3 from "./d3.js";
-import { getState, onChange, filterAds } from "./state.js";
-import { createFilters } from "./filters.js";
-import { createCards } from "./cards.js";
-import { setupPanels } from "./panels.js";
+import { getState, onChange, filterAds, PARTICIPANTS } from "./state.js";
+import { renderFeed } from "./feed.js";
 import { createTreemap } from "./charts/treemap.js";
 import { createButterfly } from "./charts/butterfly.js";
-import { createDumbbell } from "./charts/dumbbell.js";
 import { createWaffle } from "./charts/waffle.js";
 import { createFlow } from "./charts/flow.js";
+import { createDumbbell } from "./charts/dumbbell.js";
 
 const ads = await d3.json("data/ads.json");
 const brands = await d3.json("data/brands.json");
-
-createFilters(document.getElementById("filters"), ads);
-
-const views = [
-  createCards(document.getElementById("cards"), ads),
-  createTreemap(document.getElementById("chart-treemap"), { brands }),
-  createButterfly(document.getElementById("chart-butterfly")),
-  createDumbbell(document.getElementById("chart-dumbbell")),
-  createWaffle(document.getElementById("chart-waffle")),
-  createFlow(document.getElementById("chart-flow")),
-];
-
-// animate = true only when the data changed (a filter), so charts glide to their
-// new values. Resizes, theme changes and the first draw are instant.
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const el = (id) => document.getElementById(id);
+const $ = (selector, root = document) => root.querySelector(selector);
+const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+const pct = d3.format(".0%");
 
-// intro = true only for the very first draw: numbers count up and the dots fly into place
-// while the panels rise in (CSS under body.is-intro).
-function render(animate = false, intro = false) {
-  const state = getState();
-  const rows = filterAds(ads, state);
-  for (const view of views) {
-    view.update({ rows, ads, state, animate: animate && !reduceMotion, intro: intro && !reduceMotion });
-  }
+// ---------------------------------------------------------------------------
+// Facts the reveals compare your guesses with (computed, not typed in).
+const madeForUs = ads.filter((d) => d.relevance >= 4).length / ads.length; // rated 4–5: 26%
+const people = PARTICIPANTS.map((p) => {
+  const rows = ads.filter((d) => d.participant === p);
+  return {
+    id: p,
+    n: rows.length,
+    missed: rows.filter((d) => d.relevance <= 2).length / rows.length,
+    useful: rows.filter((d) => d.relevance >= 4).length / rows.length,
+  };
+});
+const byMissed = [...people].sort((a, b) => a.missed - b.missed);
+const TWIN = { often: byMissed[0], sometimes: byMissed[2], rarely: byMissed[4] };
+const TWIN_WORDS = { often: "pretty often", sometimes: "sometimes", rarely: "almost never" };
+
+// ---------------------------------------------------------------------------
+// Your guesses: kept for this visit (and in this browser, if storage is allowed).
+const KEY = "bta-guesses";
+let guesses = { app: null, count: null, twin: null };
+try { guesses = { ...guesses, ...JSON.parse(localStorage.getItem(KEY) ?? "{}") }; } catch { /* storage unavailable */ }
+function saveGuesses() {
+  try { localStorage.setItem(KEY, JSON.stringify(guesses)); } catch { /* storage unavailable: guesses last this visit */ }
+  renderReveals();
 }
 
-setupPanels(() => render(false));
-onChange(() => render(true));
-window.addEventListener("resize", debounce(() => render(false), 150));
-window.addEventListener("themechange", () => render(false)); // fired by site.js (toggle or OS change)
-render(false, true);
-// The entrance runs once per visit; drop the class afterwards so nothing replays (e.g. after Explore).
-setTimeout(() => document.body.classList.remove("is-intro"), reduceMotion ? 0 : 2600);
+// Guess 1: which app.
+const appOptions = $$("#guess-app .guess-option");
+appOptions.forEach((button) => button.addEventListener("click", () => {
+  guesses.app = button.dataset.value;
+  if (!reduceMotion) button.animate([{ transform: "scale(.92)" }, { transform: "scale(1.06)" }, { transform: "scale(1.04)" }], { duration: 300 });
+  saveGuesses();
+}));
+
+// Guess 2: how many of 10. Ten little "ads" fill in as the slider moves.
+const slider = $("#guess-count input");
+const ten = $("#guess-count .ten");
+ten.innerHTML = "<i></i>".repeat(10);
+slider.addEventListener("input", () => {
+  guesses.count = Number(slider.value);
+  saveGuesses();
+});
+
+function renderGame() {
+  appOptions.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.value === guesses.app)));
+  $("#guess-app .guess-options").classList.toggle("has-pick", Boolean(guesses.app));
+  const count = guesses.count ?? Number(slider.value);
+  slider.value = count;
+  $(".slider-value b").textContent = count;
+  $$("i", ten).forEach((box, i) => box.classList.toggle("is-on", i < count));
+  const status = $(".game-status");
+  if (guesses.app && guesses.count !== null) status.textContent = "Locked in. We'll check your answers as the story goes.";
+  else if (guesses.app) status.textContent = "Now drag the slider for your second guess.";
+  else status.textContent = "Pick an app to lock in your first guess.";
+}
+
+// ---------------------------------------------------------------------------
+// Reveals: lines in the story that react to your guesses.
+const APP_NAME = { Instagram: "Instagram", YouTube: "YouTube", Tie: "“about the same”" };
+const verdict = (kind, text) => `<span class="verdict is-${kind}">${text}</span>`;
+
+function countVerdict() {
+  if (guesses.count === null) return null;
+  const off = Math.abs(guesses.count - madeForUs * 10);
+  return off <= 1 ? ["right", "Spot on"] : off <= 3 ? ["half", "Close"] : ["wrong", "Not quite"];
+}
+function appVerdict() {
+  return { Instagram: ["half", "Half right"], Tie: ["half", "Half right"], YouTube: ["wrong", "Not this time"] }[guesses.app] ?? null;
+}
+
+function renderReveals() {
+  renderGame();
+  const reality = `only ${pct(madeForUs)}, about 1 in 4, felt made for us (rated 4–5).`;
+
+  const count = countVerdict();
+  $('[data-reveal="count"]').innerHTML = count
+    ? `${verdict(...count)} You guessed ${guesses.count} of 10. Reality: ${reality}`
+    : `Only <mark class="hl">${pct(madeForUs)}</mark>, about 1 in 4, felt made for us (rated 4–5).`;
+
+  $('[data-reveal="app-pick"]').innerHTML = guesses.app
+    ? (guesses.app === "Tie" ? "You think they're <b>about the same</b>. Let's see." : `You picked <b>${guesses.app}</b>. Let's see if you're right.`)
+    : "You haven't picked yet. Scroll on and judge for yourself.";
+
+  const app = appVerdict();
+  const appText = {
+    Instagram: "You picked Instagram: it <b>felt</b> more personal, but it didn't aim any better.",
+    YouTube: "You picked YouTube, but Instagram felt more personal, and both aimed the same.",
+    Tie: "You said “about the same”: they aimed the same, but Instagram felt more personal.",
+  };
+  $('[data-reveal="app"]').innerHTML = app
+    ? `${verdict(...app)} ${appText[guesses.app]}`
+    : "Instagram felt more personal, without aiming any better.";
+
+  const twin = TWIN[guesses.twin];
+  $('[data-reveal="twin"]').innerHTML = twin
+    ? `You said ads ${TWIN_WORDS[guesses.twin]} get you, like <b>${twin.id}</b>.`
+    : "";
+
+  renderTwin();
+  renderScorecard();
+}
+
+// ---------------------------------------------------------------------------
+// Act IV: the five of us, and "which one are you?"
+const AVATAR = { P1: "#2a78d6", P2: "#199e70", P3: "#c98500", P4: "#d55181", P5: "#d95926" };
+$(".avatars").innerHTML = people.map((p, i) => `
+  <li data-person="${p.id}" style="--i:${i}; --miss:${p.missed.toFixed(3)}">
+    <span class="avatar" style="--av:${AVATAR[p.id]}">${p.id}</span>
+    <span class="avatar-miss" aria-hidden="true"><i></i></span>
+    <span class="avatar-label"><b>${pct(p.missed)}</b> missed</span>
+  </li>`).join("");
+$$(".twin-options button").forEach((button) => button.addEventListener("click", () => {
+  guesses.twin = button.dataset.answer;
+  saveGuesses();
+  // If the "you" step is already showing, light up your twin there too.
+  if ($$("#ch-people .step").at(-1).classList.contains("is-active")) STEPS.people.at(-1)();
+}));
+function renderTwin() {
+  const twin = TWIN[guesses.twin];
+  $$(".twin-options button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.answer === guesses.twin)));
+  $(".avatars").classList.toggle("has-twin", Boolean(twin));
+  $$(".avatars li").forEach((li) => li.classList.toggle("is-twin", li.dataset.person === twin?.id));
+  $(".twin-result").innerHTML = twin
+    ? `You scroll like <b>${twin.id}</b>: ${pct(twin.missed)} of their ${twin.n} ads missed, and ${pct(twin.useful)} felt made for them.`
+    : "";
+}
+
+// ---------------------------------------------------------------------------
+// Act V: the scorecard.
+function renderScorecard() {
+  const app = appVerdict();
+  const count = countVerdict();
+  const twin = TWIN[guesses.twin];
+  const rows = [
+    {
+      q: "Who's better at targeting you?",
+      a: (app ? `${verdict(...app)} You said <b>${APP_NAME[guesses.app]}</b>. ` : "You didn't guess. ")
+        + "Both apps matched our interests equally (53.4%), but Instagram <b>felt</b> more personal: more relevant, 3× the clicks, and more often too personal.",
+    },
+    {
+      q: "Out of 10 ads, how many feel made for you?",
+      a: (count ? `${verdict(...count)} You said <b>${guesses.count}</b>. ` : "You didn't guess. ")
+        + `We found <b>about 1 in 4</b> (${pct(madeForUs)}), and a third of those felt too personal.`,
+    },
+    {
+      q: "Which of the five of us are you?",
+      a: twin
+        ? `You're most like <b>${twin.id}</b>, whose ads missed ${pct(twin.missed)} of the time. The same two apps felt completely different to each of us.`
+        : "You skipped this one. Our five feeds ranged from 26% to 69% of ads missing.",
+    },
+  ];
+  $(".score-rows").innerHTML = rows.map((r) => `<div class="score-row"><p class="score-q">${r.q}</p><p class="score-a">${r.a}</p></div>`).join("");
+}
+
+$("#replay").addEventListener("click", () => {
+  guesses = { app: null, count: null, twin: null };
+  saveGuesses();
+  slider.value = 5;
+  renderGame();
+  window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+});
+renderReveals();
+
+// ---------------------------------------------------------------------------
+// Charts and their steps.
+renderFeed(el("feed"), ads);
+
+// The story always shows every ad. Only the treemap reacts to its own clicks
+// (highlighting a category), so later chapters are never silently filtered.
+const EVERYTHING = getState();
+const chapters = {
+  categories: { view: createTreemap(el("chart-treemap"), { brands }), live: true },
+  interests: { view: createWaffle(el("chart-waffle"), { view: "relevance" }), waitForReveal: true },
+  platforms: { view: createButterfly(el("chart-butterfly")) },
+  privacy: { view: createFlow(el("chart-flow")) },
+  people: { view: createDumbbell(el("chart-dumbbell")) },
+};
+for (const [key, chapter] of Object.entries(chapters)) {
+  chapter.section = $(`[data-chapter="${key}"]`);
+  chapter.focus = null;
+}
+
+// What each step shows, in the same order as the step cards in dashboard.html.
+const focusOn = (key) => (keys) => () => setFocus(key, keys);
+const STEPS = {
+  categories: [null, ["Finance", "Technology", "Food/Drink"], ["Finance", "Apps/Software"]].map(focusOn("categories")),
+  interests: ["relevance", "match", "intrusive"].map((view) => () => chapters.interests.view.setView(view)),
+  platforms: [null, ["interestMatchRate"], ["clickRate"], ["intrusiveRate"]].map(focusOn("platforms")),
+  privacy: [[null], ["relevance", "high"], ["connection", "search"], ["connection", "talk"]]
+    .map(([column, key]) => () => chapters.privacy.view.follow(column, key)),
+  people: [() => null, () => ["P4"], () => ["P2"], () => ["all", TWIN[guesses.twin]?.id].filter(Boolean)].map((keys) => () => {
+    chapters.people.view.setMetric("avgRelevance");
+    setFocus("people", keys());
+  }),
+};
+
+function draw(key, { animate = false, intro = false } = {}) {
+  const chapter = chapters[key];
+  if (chapter.waitForReveal && !chapter.revealed) return; // its dots fly in when it first appears
+  const state = chapter.live ? getState() : EVERYTHING;
+  chapter.view.update({ rows: filterAds(ads, state), ads, state, animate: animate && !reduceMotion, intro: intro && !reduceMotion });
+  applyFocus(key);
+}
+const drawAll = () => Object.keys(chapters).forEach((key) => draw(key));
+
+// Dim everything in a chart except the elements whose data-key is in the list.
+function setFocus(key, keys) {
+  chapters[key].focus = keys;
+  applyFocus(key);
+}
+function applyFocus(key) {
+  const { section, focus } = chapters[key];
+  $$(".chart [data-key]", section).forEach((node) => {
+    node.classList.toggle("is-unfocused", Boolean(focus) && !focus.includes(node.dataset.key));
+  });
+}
+
+drawAll();
+onChange(() => draw("categories", { animate: true }));
+window.addEventListener("resize", debounce(drawAll, 150));
+window.addEventListener("themechange", drawAll); // fired by site.js (toggle or OS change)
+
+// ---------------------------------------------------------------------------
+// Scroll choreography.
+const once = (targets, threshold, fn) => {
+  const io = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      fn(entry.target);
+      io.unobserve(entry.target);
+    }
+  }, { threshold });
+  targets.forEach((t) => io.observe(t));
+};
+
+// Chapters: the chart sweeps in (CSS) the first time; the dot chart's dots fly in.
+once(Object.values(chapters).map((c) => c.section), 0.2, (section) => {
+  const key = section.dataset.chapter;
+  section.classList.add("is-revealed");
+  chapters[key].revealed = true;
+  if (chapters[key].waitForReveal) draw(key, { intro: true });
+});
+
+// Scenes play their animation once, when they're well into view.
+once($$(".scene"), 0.35, (scene) => scene.classList.add("is-playing"));
+
+// The finale's four lines light up one after another.
+once([$(".realise")], 0.4, (list) => {
+  $$("li", list).forEach((li, i) => setTimeout(() => li.classList.add("is-lit"), reduceMotion ? 0 : i * 900));
+});
+
+// The background mood follows whichever act is in the middle of the screen.
+const moods = new IntersectionObserver((entries) => {
+  for (const entry of entries) if (entry.isIntersecting) document.body.dataset.mood = entry.target.dataset.mood;
+}, { rootMargin: "-45% 0px -45% 0px" });
+$$("[data-mood]:not(body)").forEach((section) => moods.observe(section));
+
+// A step becomes active when it crosses a line across the screen: the middle on wide
+// screens, lower down on phones (where the chart sits on top and text scrolls below it).
+const narrow = window.matchMedia("(max-width: 899px)");
+let stepper = null;
+function watchSteps() {
+  stepper?.disconnect();
+  stepper = new IntersectionObserver((entries) => {
+    for (const entry of entries) if (entry.isIntersecting) activate(entry.target);
+  }, { rootMargin: narrow.matches ? "-72% 0px -26% 0px" : "-48% 0px -50% 0px" });
+  $$(".step").forEach((step) => stepper.observe(step));
+}
+narrow.addEventListener("change", watchSteps);
+watchSteps();
+
+function activate(step) {
+  const section = step.closest(".chapter");
+  const steps = $$(".step", section);
+  if (step.classList.contains("is-active")) return;
+  steps.forEach((s) => s.classList.toggle("is-active", s === step));
+  STEPS[section.dataset.chapter][steps.indexOf(step)]?.();
+}
+
+// ---------------------------------------------------------------------------
+// Glide: arrow keys (and the ↑ ↓ control) move one stop at a time through the story.
+// A stop is the opening, each scene, each text step and the finale. Steps land on the
+// line that activates them, so their chart changes as you arrive.
+const navH = () => $(".site-nav").offsetHeight;
+const stops = [
+  { el: $(".opening"), label: "Your guesses" },
+  ...$$(".scene, .chapter .step, .finale").map((node) => ({
+    el: node,
+    label: node.matches(".step")
+      ? node.closest(".chapter").querySelector(".rq").textContent.split(" · ")[0]
+      : node.querySelector(".act-label").textContent,
+  })),
+];
+function stopTop(stop) {
+  const box = stop.el.getBoundingClientRect();
+  if (!stop.el.matches(".step")) return window.scrollY + box.top - navH();
+  // Put the step's text card on the activation line: the middle, or ~73% down on phones.
+  const card = stop.el.querySelector("p:not(.step-num)").getBoundingClientRect();
+  const line = narrow.matches ? 0.73 : 0.49;
+  return window.scrollY + card.top + card.height / 2 - window.innerHeight * line;
+}
+function currentStop() {
+  const y = window.scrollY;
+  let best = 0;
+  stops.forEach((stop, i) => { if (Math.abs(stopTop(stop) - y) < Math.abs(stopTop(stops[best]) - y)) best = i; });
+  return best;
+}
+let gliding = null; // { index, until }: keeps fast key presses moving forward while a glide runs
+function glide(dir) {
+  const from = gliding && performance.now() < gliding.until ? gliding.index : currentStop();
+  const y = window.scrollY;
+  // From where we are, the next stop is the first one below (or above) the current position.
+  let index = from + dir;
+  if (!gliding || performance.now() >= gliding.until) {
+    index = dir > 0
+      ? stops.findIndex((stop) => stopTop(stop) > y + 8)
+      : stops.findLastIndex((stop) => stopTop(stop) < y - 8);
+  }
+  if (index < 0 || index >= stops.length) return;
+  gliding = { index, until: performance.now() + 700 };
+  window.scrollTo({ top: Math.max(0, stopTop(stops[index])), behavior: reduceMotion ? "auto" : "smooth" });
+  showWhere(index);
+}
+function showWhere(index = currentStop()) {
+  $(".glide-where b").textContent = stops[index].label;
+  $(".glide-btn[data-dir='-1']").disabled = index === 0;
+  $(".glide-btn[data-dir='1']").disabled = index === stops.length - 1;
+}
+const KEYS = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
+document.addEventListener("keydown", (event) => {
+  const dir = KEYS[event.key];
+  if (!dir || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  // Leave arrow keys alone where they already do something (slider, selects, text fields).
+  if (event.target.closest("input, select, textarea, [contenteditable]")) return;
+  event.preventDefault();
+  glide(dir);
+  document.body.classList.add("has-glided");
+});
+$$(".glide-btn").forEach((button) => button.addEventListener("click", () => glide(Number(button.dataset.dir))));
+window.addEventListener("scroll", debounce(() => showWhere(), 120), { passive: true });
+showWhere();
 
 function debounce(fn, ms) {
   let t;
   return () => { clearTimeout(t); t = setTimeout(fn, ms); };
 }
-

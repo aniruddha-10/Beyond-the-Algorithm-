@@ -192,6 +192,14 @@ export function createFlow(container) {
       last = args;
       draw(args, args.animate);
     },
+    /** Follow one box, e.g. follow("relevance", "high"); follow(null) stops (used by the story's steps). */
+    follow(column, key) {
+      const col = ["connection", "relevance", "outcome"].indexOf(column);
+      const next = col >= 0 && key ? { col, key } : null;
+      if (pinned?.col === next?.col && pinned?.key === next?.key) return;
+      pinned = next;
+      if (last) draw(last, false);
+    },
   };
 }
 

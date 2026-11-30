@@ -1,9 +1,9 @@
 # Beyond the Algorithm
 
-CPSC 482 Group 10 final dashboard: how personalized are the Instagram and YouTube ads we actually see?
+CPSC 482 Group 10 final project: how personalized are the Instagram and YouTube ads we actually see?
 356 ads logged by five participants (P1–P5), October 10 – November 2, 2026.
 
-**Live site:** <https://aniruddha-10.github.io/Beyond-the-Algorithm-/> (intro) · [dashboard](https://aniruddha-10.github.io/Beyond-the-Algorithm-/dashboard.html) · [findings](https://aniruddha-10.github.io/Beyond-the-Algorithm-/findings.html)
+**Live site:** <https://aniruddha-10.github.io/Beyond-the-Algorithm-/> (intro) · [story](https://aniruddha-10.github.io/Beyond-the-Algorithm-/dashboard.html) · [findings](https://aniruddha-10.github.io/Beyond-the-Algorithm-/findings.html)
 **Due:** December 1, noon (live link + PDF report)
 
 ## Run it locally
@@ -15,16 +15,16 @@ From the repo root:
 python3 -m http.server 8000
 ```
 
-Then open <http://localhost:8000> (intro) or <http://localhost:8000/dashboard.html>. (Opening `index.html` directly won't work, because browsers block module and JSON loading from `file://`.)
+Then open <http://localhost:8000> (intro) or <http://localhost:8000/dashboard.html> (the story). (Opening `index.html` directly won't work, because browsers block module and JSON loading from `file://`.)
 
 ## Project layout
 
 ```
 index.html              intro: the question, how we collected the data, the four research questions (text and icons, no charts)
-dashboard.html          the dashboard: header (title + cards), filter bar, five panels
+dashboard.html          the story "Who knows you better?": a guessing game, five acts (animated scenes + chapters where a pinned chart changes as text steps scroll past), and a finale scorecard
 findings.html           conclusion: the answer to "how personalized are our ads?" as six big numbers; each opens a card with the story (no charts)
 css/site.css            shared theme for all pages: colours (light + dark), fonts, nav, buttons, tooltip, story-page layout
-css/style.css           dashboard-only layout
+css/style.css           story page layout + shared chart styles
 data/ads.json           cleaned ads, one record per ad (generated, committed)
 data/brands.json        brand counts by category + platform, never by person (generated, committed)
 data/raw/               original spreadsheet, NOT committed (gitignored)
@@ -32,15 +32,14 @@ img/                    Instagram and YouTube logos (simple SVGs, used to label 
 scripts/prepare_data.py spreadsheet → JSON
 scripts/brand_aliases.csv  brand spelling fixes, edit and re-run the script
 js/site.js              every page: theme toggle, nav, reveal-on-scroll, count-up numbers
-js/landing.js           intro page: the scrolling phone feed of sample ads
+js/landing.js           intro page: draws the phone feed
+js/feed.js              the scrolling phone feed of real (anonymous) ads, used on the intro and in the story
 js/findings.js          findings page: opens each number's detail card (grows out of the tile)
-js/main.js              dashboard: loads data, wires filters/cards/charts
-js/state.js             shared filter state + filterAds()
+js/main.js              story page: the guessing game and its reveals, the which-one-are-you quiz, the scorecard, the five charts and each chapter's scroll steps (STEPS), scene animations, the background mood, and arrow-key gliding between stops
+js/state.js             filter state + filterAds() (the story shows every ad; only the treemap's own click uses it)
 js/metrics.js           metric definitions + pooled/balanced computation
 js/theme.js             platform colours, relevance colour ramp, fixed category orders
 js/tooltip.js           shared tooltip
-js/filters.js           filter bar: people pills, platform switch, day timeline (drag to pick dates), category, count, reset
-js/cards.js             summary cards
 js/charts/*.js          one file per chart, one owner per file
 ```
 
@@ -53,9 +52,9 @@ js/charts/*.js          one file per chart, one owner per file
 | Dumbbell: each person, both platforms | `js/charts/dumbbell.js` | RQ4 | TBD |
 | Waffle: every ad as a dot, by interest match and relevance | `js/charts/waffle.js` | RQ2 | TBD |
 | Alluvial: connection → relevance → too personal | `js/charts/flow.js` | RQ3 | TBD |
-| Shell: filters, cards, state, styling | `js/*.js`, `css/` | n/a | TBD |
+| Story shell: chapters, steps, cards, styling | `js/main.js`, `js/*.js`, `css/` | n/a | TBD |
 
-All five charts are built. `js/charts/placeholder.js` is no longer used by any chart and can be deleted or kept for future panels.
+All five charts are built. Story order: Act I treemap → waffle, Act II butterfly, Act III flow, Act IV dumbbell, then the finale and the findings page.
 
 ## The chart contract
 
@@ -70,11 +69,11 @@ export function createMyChart(container) {
   const svg = plot.append("svg");
   return {
     update({ rows, ads, state, animate }) {
-      // runs on every filter change, theme toggle, window resize and Explore open/close
+      // runs on first draw, theme toggle and window resize (and, for the treemap, its own clicks)
       // rows    = ads after all filters
       // ads     = all 356 ads (use filterAds(ads, state, { ignore: [...] }) for a different view)
       // state   = { participants, platforms, category, dateFrom, dateTo, weighting }
-      // animate = true only for filter changes: glide marks to their new values (~650 ms).
+      // animate = true only when the data changed: glide marks to their new values (~650 ms).
       //           false for resize/theme/first draw: draw instantly.
     },
   };
@@ -82,14 +81,13 @@ export function createMyChart(container) {
 ```
 
 - **Import D3 from `../d3.js`**, not from the CDN, so the version stays pinned in one place.
-- **Size:** inside `update`, size the svg from `plot.node().clientWidth` and `plot.node().clientHeight`, not once in setup. On a laptop or desktop the whole dashboard fits one screen with no scrolling, so the plot gets whatever height is left in its panel after the controls and note. That can be as little as ~130px on a 1280×720 window, so let rows and bars shrink. On phones and short windows the page scrolls and the plot is a fixed 280px tall.
-- **Keep it calm:** put the legend in the `.chart-controls` row and don't add notes under the chart. "How to read this" text goes in your panel's `data-info` attribute in `dashboard.html`; it shows in the ⓘ button. Default to few numbers on the chart and put the detail in tooltips. Update controls and legend *before* measuring the plot.
+- **Size:** inside `update`, size the svg from `plot.node().clientWidth` and `plot.node().clientHeight`, not once in setup. Each chart fills its chapter's pinned card (most of the screen on a laptop, about half a phone screen), so let rows and bars grow and shrink. Update controls and legend *before* measuring the plot.
+- **Story steps:** a step can dim everything except some elements: give them a `data-key` attribute (a category, a metric key, a participant) and list the keys in `STEPS` in `main.js`. For anything else, return a method from your chart (like `waffle.setView` or `flow.follow`) and call it from `STEPS`. The text for each step lives in `dashboard.html`.
 - **Animation:** when `animate` is true, transition from the previous values to the new ones (see `butterfly.js`: it keeps a `previous` map and starts each bar from its old width). Nothing should move on its own, and `main.js` already turns `animate` off for visitors with reduced motion.
-- **Explore:** every built panel gets an "Explore this chart" pill on hover that opens it large; `update` is called again at the new size, so nothing to do as long as you size from `.chart-plot`. Your panel shows a quiet "Coming soon" tile until you remove the placeholder import.
 - **Fonts:** body text and small uppercase labels are Inter, headings and big numbers Fraunces (`var(--font-sans)`, `--font-label`, `--font-serif` in `site.css`). SVG text inherits Inter from `.chart text`.
 - **Colours:** `platformColor(p)` and `relevanceColor(v)` from `theme.js`. Set them with `.style("fill", ...)`, not `.attr`, so the CSS variables (and dark mode) work. Don't introduce new colours without checking with the team.
 - **Metrics:** use `computeMetric(key, rows, state.weighting)` from `metrics.js` so "click rate" means the same thing everywhere and the "Each person equally" toggle works.
-- **Filtering the dashboard from your chart:** `setState({ category: "Finance" })` from `state.js`. Everything else re-renders automatically.
+- **Clicks:** the treemap highlights a category with `setState({ category })`; in the story only the treemap redraws, so later chapters always show every ad.
 - **Tooltips:** `showTooltip(event, html)` / `hideTooltip()` from `tooltip.js`. Always include the number of ads behind a value.
 
 ## Data
@@ -144,4 +142,4 @@ Already enabled: Pages serves `main` / `/ (root)`. The site updates a minute or 
 
 ## GenAI note for the report
 
-The repo scaffold (data-prep script, filter bar, summary cards, shared state/metrics/theme modules, chart placeholders and this README) was generated with Claude Code, as were the intro and findings pages, the site theme and the one-screen dashboard layout. All five charts (treemap, butterfly, dumbbell, waffle and the alluvial flow) were also generated with Claude Code, the last two from designs written by the team. List any other GenAI use in the Contributions section.
+The repo scaffold (data-prep script, filter bar, summary cards, shared state/metrics/theme modules, chart placeholders and this README) was generated with Claude Code, as were the intro and findings pages, the site theme and the scrolling story page. All five charts (treemap, butterfly, dumbbell, waffle and the alluvial flow) were also generated with Claude Code, the last two from designs written by the team. List any other GenAI use in the Contributions section.

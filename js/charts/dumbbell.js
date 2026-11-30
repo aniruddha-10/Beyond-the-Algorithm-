@@ -26,7 +26,8 @@ export function createDumbbell(container) {
   let last = null;
 
   const controls = root.append("div").attr("class", "chart-controls");
-  controls.append("select").attr("aria-label", "Measure")
+  const measure = controls.append("select").attr("aria-label", "Measure");
+  measure
     .on("change", function () { metricKey = this.value; if (last) draw(last, !reduceMotion); })
     .selectAll("option").data(METRIC_KEYS).join("option")
     .attr("value", (d) => d).text((d) => METRICS[d].label);
@@ -120,6 +121,7 @@ export function createDumbbell(container) {
     const glide = (sel) => (animate ? sel.transition(t) : sel);
 
     const row = svg.append("g").selectAll("g").data(data).join("g")
+      .attr("data-key", (d) => d.id) // the story can focus a person (P1–P5) or "all"
       .attr("transform", (d, i) => `translate(0,${was(d)?.y ?? y(i)})`)
       .style("opacity", (d) => (animate && !was(d) ? 0 : 1));
     glide(row).attr("transform", (d, i) => `translate(0,${y(i)})`).style("opacity", 1);
@@ -178,6 +180,13 @@ export function createDumbbell(container) {
     update(args) {
       last = args;
       draw(args, args.animate);
+    },
+    /** Switch the measure (used by the story's steps). */
+    setMetric(key) {
+      if (key === metricKey) return;
+      metricKey = key;
+      measure.property("value", key);
+      if (last) draw(last, !reduceMotion);
     },
   };
 }

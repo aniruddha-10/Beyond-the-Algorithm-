@@ -98,6 +98,7 @@ export function createButterfly(container) {
 
       // Row labels in the middle column.
       const label = svg.append("g").selectAll("g").data(ROWS).join("g")
+        .attr("data-key", (d) => d.key) // the story can focus rows by metric
         .attr("transform", (d, i) => `translate(${leftEdge + labelW / 2},${TOP + i * ROW_H + ROW_H / 2})`)
         .attr("text-anchor", "middle");
       label.append("text").attr("y", 4).style("fill", "var(--text-primary)").style("font-size", narrow ? "11.5px" : "13px")
@@ -107,6 +108,7 @@ export function createButterfly(container) {
       // Bars, value labels and a full-width hover target per side.
       const cell = svg.append("g").selectAll("g").data(data).join("g")
         .attr("class", "butterfly-cell")
+        .attr("data-key", (d) => d.key)
         .attr("transform", (d) => `translate(0,${TOP + d.i * ROW_H})`)
         .style("opacity", (d) => (faded(d.platform) ? FADED : 1));
 
