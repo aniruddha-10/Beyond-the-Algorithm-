@@ -50,31 +50,47 @@ function saveGuesses() {
 // Guess 1: which app.
 const appOptions = $$("#guess-app .guess-option");
 appOptions.forEach((button) => button.addEventListener("click", () => {
+  const first = !guesses.app;
   guesses.app = button.dataset.value;
-  if (!reduceMotion) button.animate([{ transform: "scale(.92)" }, { transform: "scale(1.06)" }, { transform: "scale(1.04)" }], { duration: 300 });
+  if (!reduceMotion) button.animate([{ transform: "scale(.94)" }, { transform: "scale(1.03)" }, { transform: "none" }], { duration: 320 });
   saveGuesses();
+  // The second guess slides in after the first; bring it into view on small screens.
+  if (first) $("#guess-count").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "nearest" });
 }));
 
-// Guess 2: how many of 10. Ten little "ads" fill in as the slider moves.
+// Guess 2: how many of 10. Ten little "ads" light up as the slider moves, with a reaction.
 const slider = $("#guess-count input");
 const ten = $("#guess-count .ten");
-ten.innerHTML = "<i></i>".repeat(10);
+ten.innerHTML = '<i><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i>'.repeat(10);
 slider.addEventListener("input", () => {
   guesses.count = Number(slider.value);
   saveGuesses();
 });
+const REACTIONS = [
+  [0, "Zero? Brutal. Let's see."],
+  [2, "A realist."],
+  [4, "A fair guess."],
+  [6, "Optimistic."],
+  [8, "You trust the algorithm."],
+  [10, "Wow. They really know you."],
+];
+const reactionFor = (n) => REACTIONS.find(([max]) => n <= max)[1];
 
 function renderGame() {
   appOptions.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.value === guesses.app)));
   $("#guess-app .guess-options").classList.toggle("has-pick", Boolean(guesses.app));
+  $("#guess-count").classList.toggle("is-waiting", !guesses.app && guesses.count === null);
   const count = guesses.count ?? Number(slider.value);
   slider.value = count;
-  $(".slider-value b").textContent = count;
+  slider.style.setProperty("--fill", `${count * 10}%`);
+  $(".slider-value").textContent = count;
+  $(".reaction-text").textContent = guesses.count === null ? "Drag to guess." : reactionFor(count);
   $$("i", ten).forEach((box, i) => box.classList.toggle("is-on", i < count));
   const status = $(".game-status");
-  if (guesses.app && guesses.count !== null) status.textContent = "Locked in. We'll check your answers as the story goes.";
-  else if (guesses.app) status.textContent = "Now drag the slider for your second guess.";
-  else status.textContent = "Pick an app to lock in your first guess.";
+  $("#lock-in").classList.toggle("is-ready", Boolean(guesses.app && guesses.count !== null));
+  if (guesses.app && guesses.count !== null) status.textContent = "Locked in. We'll check you as the story goes.";
+  else if (guesses.app) status.textContent = "One more guess.";
+  else status.textContent = "Pick an app to start.";
 }
 
 // ---------------------------------------------------------------------------

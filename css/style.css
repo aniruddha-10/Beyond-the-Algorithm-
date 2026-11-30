@@ -29,34 +29,62 @@ body[data-mood="connect"] .mood-connect, body[data-mood="dawn"] .mood-dawn { opa
 .opening h1 em { font-style: italic; }
 .opening .story-lede { font-size: clamp(16px, 1.5vw, 20px); line-height: 1.55; max-width: 38em; }
 .opening .story-lede strong { color: var(--text-primary); }
-.game { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px; margin-top: 32px; }
-.guess { margin: 0; padding: 20px 22px 22px; border: 0; border-radius: 22px; background: var(--surface-1); box-shadow: 0 1px 2px rgb(20 18 12 / .05), 0 16px 40px -24px rgb(20 18 12 / .3); min-width: 0; }
-.guess legend { float: left; width: 100%; display: flex; align-items: center; gap: 10px; font-family: var(--font-serif); font-size: clamp(19px, 1.7vw, 23px); line-height: 1.25; }
-.guess legend + * { clear: both; }
-.guess-num { flex: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: var(--text-primary); color: var(--surface-1); font-family: var(--font-sans); font-size: 14px; font-weight: 700; }
-.guess-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
-.guess-option {
-  display: flex; flex-direction: column; align-items: center; gap: 10px;
-  padding: 18px 10px 14px; border: 1.5px solid var(--border); border-radius: 18px;
-  background: var(--surface-0); color: var(--text-primary); font: inherit; font-weight: 600; cursor: pointer;
-  transition: transform .25s cubic-bezier(.3, 1.4, .5, 1), border-color .2s, opacity .25s, box-shadow .2s;
+.game { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 36px; }
+.guess {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 26px 28px 28px;
+  border-radius: 26px;
+  background: var(--surface-1);
+  box-shadow: 0 1px 2px rgb(20 18 12 / .05), 0 16px 40px -24px rgb(20 18 12 / .3), 0 0 0 1px var(--border);
+  transition: opacity .5s, transform .5s cubic-bezier(.2, .7, .2, 1), filter .5s;
 }
-.guess-option img { width: 44px; height: 44px; border-radius: 12px; }
+/* Guess 2 waits, faded and a little lower, until guess 1 is picked. */
+.guess.is-waiting { opacity: .35; transform: translateY(10px); filter: saturate(.4); pointer-events: none; }
+.guess-kicker { font-family: var(--font-label); font-size: 11.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--text-muted); }
+.guess-q { margin-top: 10px; font-family: var(--font-serif); font-weight: 450; font-size: clamp(21px, 1.9vw, 26px); line-height: 1.25; }
+.guess-q em { font-style: italic; }
+.guess-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: auto; padding-top: 22px; }
+.guess-option {
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+  padding: 20px 10px 16px; border: 1.5px solid var(--border); border-radius: 20px;
+  background: var(--surface-0); color: var(--text-primary); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer;
+  transition: transform .25s cubic-bezier(.3, 1.4, .5, 1), border-color .2s, opacity .25s, box-shadow .2s, background .2s;
+}
+.guess-option img { width: 48px; height: 48px; border-radius: 13px; }
 .guess-option:hover { transform: translateY(-3px); border-color: var(--text-muted); }
-.guess-option[aria-pressed="true"] { border-color: var(--text-primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--text-primary) 15%, transparent); transform: scale(1.04); }
+.guess-option[aria-pressed="true"] { border-color: transparent; background: var(--surface-2); box-shadow: 0 0 0 2px var(--text-primary); }
 .guess-options.has-pick .guess-option[aria-pressed="false"] { opacity: .45; }
-.yt-tile { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; background: #fff; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .08); }
-.yt-tile img { width: 30px !important; height: auto !important; border-radius: 0 !important; }
-.tie-tile { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; background: var(--brand-gradient); color: #fff; font-size: 26px; font-weight: 700; }
-.ten { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; margin-top: 18px; }
-.ten i { aspect-ratio: 3 / 4; border-radius: 6px; background: var(--surface-2); transition: background .25s, transform .25s cubic-bezier(.3, 1.6, .5, 1); }
-.ten i.is-on { background: var(--brand-gradient); transform: translateY(-3px); }
-.slider-row { display: flex; align-items: center; gap: 14px; margin-top: 16px; }
-.slider-row input { flex: 1; accent-color: var(--text-primary); }
-.slider-value { font-size: 15px; color: var(--text-secondary); white-space: nowrap; }
-.slider-value b { font-family: var(--font-serif); font-size: 28px; color: var(--text-primary); }
-.game-foot { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 6px; }
+.guess-options.has-pick .guess-option[aria-pressed="false"]:hover { opacity: .8; }
+.yt-tile { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 13px; background: #fff; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .08); }
+.yt-tile img { width: 32px !important; height: auto !important; border-radius: 0 !important; }
+.tie-tile { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 13px; background: var(--brand-gradient); color: #fff; font-size: 28px; font-weight: 700; }
+/* Ten little "ads": they tick on as the slider moves */
+.ten { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 7px; margin-top: auto; padding-top: 22px; }
+.ten i { display: grid; place-items: center; aspect-ratio: 3 / 4; border-radius: 8px; background: var(--surface-2); color: transparent; transition: background .25s, color .25s, transform .3s cubic-bezier(.3, 1.6, .5, 1); }
+.ten i svg { width: 60%; height: 60%; }
+.ten i.is-on { background: var(--brand-gradient); color: #fff; transform: translateY(-4px); }
+.slider-row { display: flex; align-items: center; gap: 12px; margin-top: 18px; }
+.slider-end { font-size: 12px; font-weight: 600; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.slider-row input {
+  flex: 1;
+  height: 6px;
+  -webkit-appearance: none;
+  appearance: none;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--instagram), var(--youtube)) 0 / var(--fill, 50%) 100% no-repeat, var(--surface-2);
+  cursor: pointer;
+}
+.slider-row input::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%; background: var(--text-primary); border: 3px solid var(--surface-1); box-shadow: 0 2px 8px rgb(0 0 0 / .35); }
+.slider-row input::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--text-primary); border: 3px solid var(--surface-1); box-shadow: 0 2px 8px rgb(0 0 0 / .35); }
+.guess-reaction { margin-top: 14px; font-size: 15px; color: var(--text-secondary); }
+.guess-reaction .slider-value { font-family: var(--font-serif); font-size: 30px; font-weight: 500; color: var(--text-primary); vertical-align: -3px; }
+.reaction-text { color: var(--text-primary); font-style: italic; }
+.game-foot { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 4px; }
 .game-status { color: var(--text-muted); font-size: 14px; }
+#lock-in.is-ready { animation: ready-pulse 1.8s ease-out 2; }
+@keyframes ready-pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--text-primary) 45%, transparent); } 100% { box-shadow: 0 0 0 14px transparent; } }
 
 /* ---- Scenes: full-screen animated moments between the charts ---- */
 .scene { min-height: 100svh; display: flex; flex-direction: column; justify-content: center; padding-block: 12vh; scroll-margin-top: var(--nav-h); }

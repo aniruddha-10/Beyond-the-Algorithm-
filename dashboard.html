@@ -40,34 +40,39 @@
         <strong>Make your guesses first.</strong>
       </p>
 
+      <!-- Two quick guesses, one after the other (main.js reveals guess 2 once guess 1 is picked). -->
       <div class="game reveal" style="--delay: 220ms">
-        <fieldset class="guess" id="guess-app">
-          <legend><span class="guess-num">1</span>Who's better at targeting you personally?</legend>
-          <div class="guess-options">
+        <section class="guess" id="guess-app" aria-labelledby="guess-app-q">
+          <p class="guess-kicker">Guess 1 of 2</p>
+          <h2 class="guess-q" id="guess-app-q">Think of your own feed. Which app's ads feel more like <em>you</em>?</h2>
+          <div class="guess-options" role="group" aria-labelledby="guess-app-q">
             <button type="button" class="guess-option" data-value="Instagram" aria-pressed="false">
-              <img src="img/instagram.svg" alt="" width="44" height="44"><span>Instagram</span>
+              <img src="img/instagram.svg" alt="" width="48" height="48"><span>Instagram</span>
             </button>
             <button type="button" class="guess-option" data-value="YouTube" aria-pressed="false">
               <span class="yt-tile"><img src="img/youtube.svg" alt="" width="34"></span><span>YouTube</span>
             </button>
             <button type="button" class="guess-option" data-value="Tie" aria-pressed="false">
-              <span class="tie-tile" aria-hidden="true">=</span><span>About the same</span>
+              <span class="tie-tile" aria-hidden="true">=</span><span>Same thing</span>
             </button>
           </div>
-        </fieldset>
+        </section>
 
-        <fieldset class="guess" id="guess-count">
-          <legend><span class="guess-num">2</span>Out of 10 ads you see, how many feel made for you?</legend>
+        <section class="guess guess-count is-waiting" id="guess-count" aria-labelledby="guess-count-q">
+          <p class="guess-kicker">Guess 2 of 2</p>
+          <h2 class="guess-q" id="guess-count-q">Be honest: of the next 10 ads you scroll past, how many will feel <em>made for you</em>?</h2>
           <div class="ten" aria-hidden="true"></div>
           <div class="slider-row">
-            <input type="range" min="0" max="10" step="1" value="5" aria-label="Ads out of 10 that feel made for you">
-            <output class="slider-value"><b>5</b> of 10</output>
+            <span class="slider-end" aria-hidden="true">0</span>
+            <input type="range" min="0" max="10" step="1" value="5" aria-label="Ads out of 10 that will feel made for you">
+            <span class="slider-end" aria-hidden="true">10</span>
           </div>
-        </fieldset>
+          <p class="guess-reaction" aria-live="polite"><b class="slider-value">5</b> of 10 · <span class="reaction-text">Drag to guess.</span></p>
+        </section>
 
         <div class="game-foot">
-          <a class="btn btn-lg btn-primary" id="lock-in" href="#act-1">Lock in my guesses <span class="arrow" aria-hidden="true">↓</span></a>
-          <p class="game-status" aria-live="polite">Pick an app to lock in your first guess.</p>
+          <a class="btn btn-lg btn-primary" id="lock-in" href="#act-1">Lock in &amp; start <span class="arrow" aria-hidden="true">↓</span></a>
+          <p class="game-status" aria-live="polite">Pick an app to start.</p>
         </div>
       </div>
     </header>
