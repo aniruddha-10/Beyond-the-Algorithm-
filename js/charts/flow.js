@@ -3,7 +3,7 @@
 // Contract: see the header of treemap.js.
 //
 // Every ad flows through three columns: the connection we believed it had to us,
-// its relevance (Low 1–2 / Moderate 3 / High 4–5), and whether it felt too personal.
+// the relevance rating we gave it (1–5, as logged), and whether it felt too personal.
 // Ribbon thickness = number of ads on that path; colour = how the path ends.
 // Hover a ribbon or a box for counts; click a box to follow it (click again to stop).
 // Counts every ad once: most paths are too small to average per person.
@@ -20,16 +20,19 @@ const CONNECTIONS = [
   { key: "none", label: "No connection", short: "None", reasons: ["No obvious connection"] },
 ];
 const LISTED = new Map(CONNECTIONS.flatMap((c) => (c.reasons ?? []).map((r) => [r, c.key])));
-const RELEVANCE = [
-  { key: "high", label: "High", detail: "rated 4–5", test: (r) => r >= 4 },
-  { key: "mid", label: "Moderate", detail: "rated 3", test: (r) => r === 3 },
-  { key: "low", label: "Low", detail: "rated 1–2", test: (r) => r <= 2 },
-];
+// The ratings exactly as we logged them: 5 (a specific need) at the top, 1 (not relevant) at the bottom.
+const RELEVANCE = [5, 4, 3, 2, 1].map((r) => ({
+  key: `r${r}`,
+  label: `${r}/5`,
+  title: `Rated ${r} out of 5`,
+  detail: `rated ${r} out of 5`,
+  test: (v) => v === r,
+}));
 const OUTCOME = [
   { key: "yes", label: "Too personal", short: "Yes" },
   { key: "no", label: "Not", short: "No" },
 ];
-const COLUMN_TITLES = ["Connection we saw", "Relevance", "Felt too personal?"];
+const COLUMN_TITLES = ["Connection we saw", "Relevance rating", "Felt too personal?"];
 const SHORT_TITLES = ["Connection", "Rating", "Too personal?"];
 const COMPACT = 440; // narrower plots use the short labels
 const HEADER = 18;
@@ -170,7 +173,7 @@ export function createFlow(container) {
       .attr("class", "flow-label flow-label-mid")
       .attr("x", colX[1] + NODE_W + 5).attr("y", (d) => d.ly);
     middle.append("tspan").text((d) => d.label);
-    if (!compact) middle.append("tspan").attr("class", "flow-count").attr("dx", 5).text((d) => d.n);
+    middle.append("tspan").attr("class", "flow-count").attr("dx", 5).text((d) => d.n);
 
     function highlight() {
       const active = hovered ?? pinned;
@@ -220,12 +223,12 @@ function ribbon(s, h, colX) {
     + `L${x2},${s.y2 + h}C${m1},${s.y2 + h} ${m1},${s.y1 + h} ${x1b},${s.y1 + h}L${x1},${s.y1 + h}C${m0},${s.y1 + h} ${m0},${s.y0 + h} ${x0},${s.y0 + h}Z`;
 }
 
-const labelOf = (list, key) => list.find((d) => d.key === key).label;
+const labelOf = (list, key) => { const d = list.find((x) => x.key === key); return d.title ?? d.label; };
 
 function strandTip(s) {
   const rel = RELEVANCE.find((d) => d.key === s.r);
   const end = s.o === "yes" ? "felt too personal" : "didn't feel too personal";
-  return `<strong>${labelOf(CONNECTIONS, s.c)} → ${rel.label} → ${s.o === "yes" ? "Too personal" : "Not"}</strong>
+  return `<strong>${labelOf(CONNECTIONS, s.c)} → rated ${rel.label} → ${s.o === "yes" ? "Too personal" : "Not"}</strong>
     <br>${s.n} ${s.n === 1 ? "ad" : "ads"} ${rel.detail} that ${end}${s.n < FEW ? `<br><span class="muted">Fewer than ${FEW} ads: read with care</span>` : ""}`;
 }
 
@@ -233,7 +236,7 @@ function nodeTip(d, strands, rows) {
   const field = ["c", "r", "o"][d.col];
   const mine = strands.filter((s) => s[field] === d.key);
   const yes = d3.sum(mine.filter((s) => s.o === "yes"), (s) => s.n);
-  const lines = [`<strong>${d.label}${d.detail ? ` (${d.detail})` : ""}</strong>`, `${d.n} ads${d.col < 2 ? ` · ${yes} felt too personal (${pct(yes / d.n)})` : ""}`];
+  const lines = [`<strong>${d.title ?? d.label}</strong>`, `${d.n} ads${d.col < 2 ? ` · ${yes} felt too personal (${pct(yes / d.n)})` : ""}`];
   if (d.col === 0) {
     const reasons = d3.rollups(rows.filter((a) => connectionOf(a) === d.key), (v) => v.length, (a) => a.reason).sort((a, b) => b[1] - a[1]);
     lines.push(`<span class="muted">${reasons.map(([r, n]) => `${r} (${n})`).join(" · ")}</span>`);
@@ -256,5 +259,5 @@ function captionFor(rows, strands, pinned) {
     const g = rows.filter((d) => relevanceOf(d) === key);
     return g.length ? pct(g.filter((d) => d.intrusive).length / g.length) : "–";
   };
-  return `${rate("high")} of high-relevance ads felt too personal, vs ${rate("low")} of low. Click a box to follow it.`;
+  return `Rated 5/5: ${rate("r5")} felt too personal. Rated 1/5: ${rate("r1")}. Click a box to follow it.`;
 }

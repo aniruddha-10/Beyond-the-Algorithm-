@@ -3,7 +3,7 @@
 CPSC 482 Group 10 final project: how personalized are the Instagram and YouTube ads we actually see?
 356 ads logged by five participants (P1–P5), October 10 – November 2, 2026.
 
-**Live site:** <https://aniruddha-10.github.io/Beyond-the-Algorithm-/> (intro) · [story](https://aniruddha-10.github.io/Beyond-the-Algorithm-/dashboard.html) · [findings](https://aniruddha-10.github.io/Beyond-the-Algorithm-/findings.html)
+**Live site:** <https://aniruddha-10.github.io/Beyond-the-Algorithm-/> (intro) · [story](https://aniruddha-10.github.io/Beyond-the-Algorithm-/dashboard.html)
 **Due:** December 1, noon (live link + PDF report)
 
 ## Run it locally
@@ -21,8 +21,7 @@ Then open <http://localhost:8000> (intro) or <http://localhost:8000/dashboard.ht
 
 ```
 index.html              intro: the question, how we collected the data, the four research questions (text and icons, no charts)
-dashboard.html          the story "Who knows you better?": a guessing game, five acts (animated scenes + chapters where a pinned chart changes as text steps scroll past), and a finale scorecard
-findings.html           conclusion: the answer to "how personalized are our ads?" as six big numbers; each opens a card with the story (no charts)
+dashboard.html          the story "Who knows you better?": a guessing game, five acts (animated scenes + chapters where a pinned chart changes as text steps scroll past), ending on the answer and your scorecard
 css/site.css            shared theme for all pages: colours (light + dark), fonts, nav, buttons, tooltip, story-page layout
 css/style.css           story page layout + shared chart styles
 data/ads.json           cleaned ads, one record per ad (generated, committed)
@@ -34,7 +33,6 @@ scripts/brand_aliases.csv  brand spelling fixes, edit and re-run the script
 js/site.js              every page: theme toggle, nav, reveal-on-scroll, count-up numbers
 js/landing.js           intro page: draws the phone feed
 js/feed.js              the scrolling phone feed of real (anonymous) ads, used on the intro and in the story
-js/findings.js          findings page: opens each number's detail card (grows out of the tile)
 js/main.js              story page: the guessing game and its reveals, the which-one-are-you quiz, the scorecard, the five charts and each chapter's scroll steps (STEPS), scene animations, the background mood, and arrow-key gliding between stops
 js/state.js             filter state + filterAds() (the story shows every ad; only the treemap's own click uses it)
 js/metrics.js           metric definitions + pooled/balanced computation
@@ -48,13 +46,13 @@ js/charts/*.js          one file per chart, one owner per file
 | Chart | File | RQ | Owner |
 |---|---|---|---|
 | Treemap: ad categories | `js/charts/treemap.js` | RQ1 | TBD |
-| Butterfly: Instagram vs YouTube | `js/charts/butterfly.js` | RQ1 | TBD |
+| 3D word cloud: brands, coloured by which app showed them more | `js/charts/wordCloud.js` | RQ1 | TBD |
 | Dumbbell: each person, both platforms | `js/charts/dumbbell.js` | RQ4 | TBD |
 | Waffle: every ad as a dot, by interest match and relevance | `js/charts/waffle.js` | RQ2 | TBD |
 | Alluvial: connection → relevance → too personal | `js/charts/flow.js` | RQ3 | TBD |
 | Story shell: chapters, steps, cards, styling | `js/main.js`, `js/*.js`, `css/` | n/a | TBD |
 
-All five charts are built. Story order: Act I treemap → waffle, Act II butterfly, Act III flow, Act IV dumbbell, then the finale and the findings page.
+All five charts are built. Story order: Act I treemap → waffle, Act II word cloud, then the gambling scene ("the ads nobody asked for"), Act III flow, Act IV dumbbell, then Act V: the answer to the opening question and your scorecard.
 
 ## The chart contract
 
@@ -83,7 +81,7 @@ export function createMyChart(container) {
 - **Import D3 from `../d3.js`**, not from the CDN, so the version stays pinned in one place.
 - **Size:** inside `update`, size the svg from `plot.node().clientWidth` and `plot.node().clientHeight`, not once in setup. Each chart fills its chapter's pinned card (most of the screen on a laptop, about half a phone screen), so let rows and bars grow and shrink. Update controls and legend *before* measuring the plot.
 - **Story steps:** a step can dim everything except some elements: give them a `data-key` attribute (a category, a metric key, a participant) and list the keys in `STEPS` in `main.js`. For anything else, return a method from your chart (like `waffle.setView` or `flow.follow`) and call it from `STEPS`. The text for each step lives in `dashboard.html`.
-- **Animation:** when `animate` is true, transition from the previous values to the new ones (see `butterfly.js`: it keeps a `previous` map and starts each bar from its old width). Nothing should move on its own, and `main.js` already turns `animate` off for visitors with reduced motion.
+- **Animation:** when `animate` is true, transition from the previous values to the new ones (see `dumbbell.js`: it keeps a `previous` map and starts each marker from its old position). Nothing should move on its own, and `main.js` already turns `animate` off for visitors with reduced motion.
 - **Fonts:** body text and small uppercase labels are Inter, headings and big numbers Fraunces (`var(--font-sans)`, `--font-label`, `--font-serif` in `site.css`). SVG text inherits Inter from `.chart text`.
 - **Colours:** `platformColor(p)` and `relevanceColor(v)` from `theme.js`. Set them with `.style("fill", ...)`, not `.attr`, so the CSS variables (and dark mode) work. Don't introduce new colours without checking with the team.
 - **Metrics:** use `computeMetric(key, rows, state.weighting)` from `metrics.js` so "click rate" means the same thing everywhere and the "Each person equally" toggle works.
@@ -142,4 +140,4 @@ Already enabled: Pages serves `main` / `/ (root)`. The site updates a minute or 
 
 ## GenAI note for the report
 
-The repo scaffold (data-prep script, filter bar, summary cards, shared state/metrics/theme modules, chart placeholders and this README) was generated with Claude Code, as were the intro and findings pages, the site theme and the scrolling story page. All five charts (treemap, butterfly, dumbbell, waffle and the alluvial flow) were also generated with Claude Code, the last two from designs written by the team. List any other GenAI use in the Contributions section.
+The repo scaffold (data-prep script, filter bar, summary cards, shared state/metrics/theme modules, chart placeholders and this README) was generated with Claude Code, as were the intro page, the site theme and the scrolling story page. All five charts (treemap, 3D word cloud, dumbbell, waffle and the alluvial flow) were also generated with Claude Code, the last two from designs written by the team. List any other GenAI use in the Contributions section.

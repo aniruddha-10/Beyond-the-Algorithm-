@@ -157,6 +157,55 @@ body[data-mood="connect"] .mood-connect, body[data-mood="dawn"] .mood-dawn { opa
 .twin-result { min-height: 3em; margin-top: 16px; font-size: 16px; line-height: 1.5; color: var(--text-secondary); }
 .twin-result b { color: var(--text-primary); }
 
+/* The ads nobody asked for: a slot machine that lands on 1 · 1 · 1 */
+.scene-slots { align-items: center; text-align: center; }
+.slots { display: flex; justify-content: center; gap: 12px; margin-top: 34px; padding: 18px; border-radius: 26px; background: linear-gradient(#2a1d05, #110c02); box-shadow: 0 0 0 3px #c9a227, 0 24px 60px -20px rgb(0 0 0 / .6), inset 0 2px 0 rgb(255 255 255 / .08); }
+.reel { width: clamp(70px, 9vw, 110px); height: clamp(84px, 10.8vw, 132px); overflow: hidden; border-radius: 14px; background: linear-gradient(#e9e6dc, #fffdf6 30%, #fffdf6 70%, #e9e6dc); box-shadow: inset 0 6px 10px rgb(0 0 0 / .25), inset 0 -6px 10px rgb(0 0 0 / .25); }
+.strip { display: flex; flex-direction: column; }
+.strip span { height: clamp(84px, 10.8vw, 132px); display: grid; place-items: center; font-family: var(--font-serif); font-weight: 600; font-size: clamp(44px, 5.6vw, 72px); color: #1b1b1a; }
+.strip span:last-child { color: #d0213f; }
+.scene.is-playing .strip { animation: spin-reel 1.6s cubic-bezier(.15, .7, .25, 1.06) both; }
+.scene.is-playing .reel:nth-child(2) .strip { animation-duration: 2.1s; }
+.scene.is-playing .reel:nth-child(3) .strip { animation-duration: 2.6s; }
+@keyframes spin-reel { from { transform: translateY(0); } to { transform: translateY(calc(-100% + clamp(84px, 10.8vw, 132px))); } }
+.slots-caption { margin-top: 14px; font-size: 13px; color: var(--text-muted); }
+.scene-slots .scene-stats { --d: 2.9s; justify-content: center; }
+.scene-slots .scene-lede { --d: 3.3s; margin-inline: auto; }
+.scene-slots .hook { --d: 3.9s; }
+.js .scene :is(.slots-caption, .hook) { opacity: 0; }
+.scene.is-playing :is(.slots-caption, .hook) { animation: rise-in .8s cubic-bezier(.2, .7, .2, 1) both; animation-delay: var(--d, .6s); }
+.mood-grim { background: radial-gradient(70% 60% at 50% 45%, color-mix(in srgb, #1f7a4a 22%, transparent), transparent 75%),
+                         radial-gradient(40% 40% at 50% 30%, color-mix(in srgb, #c9a227 12%, transparent), transparent 70%); }
+body[data-mood="grim"] .mood-grim { opacity: 1; }
+
+/* Cliffhangers: questions we leave open on purpose */
+.hook { margin-top: 26px; font-family: var(--font-serif); font-style: italic; font-size: clamp(24px, 2.6vw, 36px); line-height: 1.2; color: var(--text-primary); }
+.hook span { display: block; margin-top: 6px; font-family: var(--font-sans); font-style: normal; font-size: 15px; color: var(--text-muted); }
+.scene-danger .hook { --d: 3.8s; }
+.hook-inline { display: block; margin-top: 10px; font-family: var(--font-serif); font-style: italic; color: var(--text-primary); }
+.illustration-tag { justify-self: center; font-family: var(--font-label); font-size: 10.5px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--text-muted); }
+
+/* 3D word cloud: words on a turning sphere (js/charts/wordCloud.js) */
+.cloud { overflow: hidden; touch-action: none; cursor: grab; user-select: none; }
+.cloud.is-dragging { cursor: grabbing; }
+.cloud-word {
+  position: absolute;
+  top: 0;
+  left: 0;
+  white-space: nowrap;
+  font-weight: 650;
+  letter-spacing: -.01em;
+  line-height: 1;
+  opacity: calc(.18 + var(--depth, 1) * .82);
+  will-change: transform;
+}
+.cloud-word.lean-instagram { color: var(--instagram); }
+.cloud-word.lean-youtube { color: var(--youtube); }
+.cloud-word.lean-both { color: var(--text-secondary); }
+.cloud-word:hover { opacity: 1; text-decoration: underline; text-underline-offset: 4px; }
+.chart .cloud-word.is-unfocused { opacity: .07 !important; }
+.legend .legend-item.muted { color: var(--text-muted); }
+
 /* Glide control: previous / next stop (arrow keys do the same) */
 .glide {
   position: fixed;
@@ -275,27 +324,42 @@ body[data-mood="connect"] .mood-connect, body[data-mood="dawn"] .mood-dawn { opa
 .chapter.is-revealed #chart-waffle .chart-plot > svg { animation: none; clip-path: none; }
 @keyframes chart-wipe { from { clip-path: inset(-40px 100% -40px -40px); } to { clip-path: inset(-40px -40px -40px -40px); } }
 
-/* ---- Act V: the realisation ---- */
-.finale { min-height: 100svh; padding-block: 14vh 12vh; scroll-margin-top: var(--nav-h); }
-.realise { list-style: none; padding: 0; margin: 28px 0 0; display: grid; gap: 6px; font-family: var(--font-serif); font-size: clamp(30px, 4vw, 58px); line-height: 1.12; letter-spacing: -.015em; }
-.realise em { font-style: italic; }
-.realise li { opacity: .14; transition: opacity .8s ease; }
-.realise li.is-lit { opacity: 1; }
-.scorecard { margin-top: 56px; padding: 24px 26px; border-radius: 24px; background: var(--surface-1); box-shadow: var(--shadow), 0 0 0 1px var(--border); max-width: 760px; }
-.scorecard h3, .tips-title { font-family: var(--font-label); font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted); }
-.score-rows { display: grid; gap: 14px; margin-top: 16px; }
-.score-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; align-items: baseline; padding-top: 14px; border-top: 1px solid var(--grid); }
-.score-row:first-child { border-top: 0; padding-top: 0; }
-.score-q { font-size: 14px; color: var(--text-muted); grid-column: 1 / -1; }
-.score-a { font-size: 17px; line-height: 1.45; color: var(--text-secondary); }
+/* ---- Act V: the answer to the opening question ---- */
+.finale { min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding-block: 12vh 10vh; scroll-margin-top: var(--nav-h); }
+.answer-q { margin-top: 18px; font-family: var(--font-serif); font-size: clamp(22px, 2.4vw, 32px); color: var(--text-secondary); }
+.answer { font-family: var(--font-serif); font-weight: 500; font-size: clamp(84px, 14vw, 200px); line-height: .95; letter-spacing: -.03em; margin-top: 6px; }
+.answer em { font-style: italic; padding-right: .06em; }
+.answer-line { margin-top: 18px; font-size: clamp(17px, 1.6vw, 21px); color: var(--text-secondary); }
+.answer-line b { color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.answer-line em { font-style: italic; color: var(--text-primary); }
+.answer-twist { margin-top: 48px; }
+.twist-intro { font-size: clamp(16px, 1.5vw, 19px); color: var(--text-secondary); }
+.twist-pair { display: flex; align-items: flex-start; justify-content: center; gap: clamp(16px, 4vw, 56px); margin-top: 16px; }
+.twist-side { display: grid; justify-items: center; gap: 10px; }
+.twist-num { font-family: var(--font-serif); font-weight: 500; font-size: clamp(56px, 8vw, 112px); line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.twist-num.is-hot { color: #d0213f; }
+.twist-label { font-size: 15px; line-height: 1.45; color: var(--text-secondary); }
+.twist-label b { color: var(--text-primary); }
+.twist-label small { display: block; margin-top: 4px; font-size: 12.5px; color: var(--text-muted); }
+.twist-arrow { align-self: center; margin-top: -2.4em; font-size: clamp(28px, 3vw, 40px); color: var(--text-muted); }
+.takeaway { margin-top: 48px; max-width: 24em; font-family: var(--font-serif); font-size: clamp(24px, 2.8vw, 38px); line-height: 1.25; }
+.scorecard { margin-top: 48px; width: min(820px, 100%); }
+.scorecard h3 { font-family: var(--font-label); font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--text-muted); }
+.score-rows { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+.score-row { padding: 14px 16px; border-radius: 18px; background: var(--surface-1); box-shadow: 0 0 0 1px var(--border); text-align: left; }
+.score-q { font-size: 12.5px; color: var(--text-muted); }
+.score-a { margin-top: 6px; font-size: 15px; line-height: 1.45; color: var(--text-secondary); }
 .score-a b { color: var(--text-primary); }
-.tips-title { margin-top: 56px; }
-.tips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 16px; max-width: 980px; }
-.tips article { padding: 20px 22px; border-radius: 20px; background: var(--surface-1); box-shadow: 0 1px 2px rgb(20 18 12 / .05), 0 10px 30px -18px rgb(20 18 12 / .22); }
-.tip-icon { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: var(--brand-gradient); color: #fff; font-weight: 700; }
-.tips h4 { font-family: var(--font-serif); font-weight: 500; font-size: 20px; margin-top: 12px; }
-.tips p { margin-top: 6px; font-size: 14.5px; line-height: 1.5; color: var(--text-secondary); }
-.finale .story-actions { margin-top: 40px; }
+.finale .story-actions { margin-top: 36px; justify-content: center; }
+/* The answer plays in, beat by beat */
+.js .finale :is(.answer-q, .answer, .answer-line, .answer-twist, .takeaway, .scorecard) { opacity: 0; }
+.finale.is-playing .answer-q { animation: rise-in .7s ease-out .1s both; }
+.finale.is-playing .answer { animation: answer-in .9s cubic-bezier(.2, .9, .2, 1.15) .5s both; }
+.finale.is-playing .answer-line { animation: rise-in .7s ease-out 1.1s both; }
+.finale.is-playing .answer-twist { animation: rise-in .7s ease-out 1.4s both; }
+.finale.is-playing .takeaway { animation: rise-in .8s ease-out 3s both; }
+.finale.is-playing .scorecard { animation: rise-in .8s ease-out 3.4s both; }
+@keyframes answer-in { from { opacity: 0; transform: scale(.6); filter: blur(8px); } to { opacity: 1; transform: none; filter: none; } }
 .outro-note { margin-top: 28px; font-size: 12.5px; color: var(--text-muted); }
 
 /* A chart is a column: optional controls, the plot (sized by CSS), optional legend/note.
@@ -383,7 +447,7 @@ body[data-mood="connect"] .mood-connect, body[data-mood="dawn"] .mood-dawn { opa
   .game, .scene-feed, .scene-danger { grid-template-columns: minmax(0, 1fr); }
   .scene-phone { height: 440px; width: min(300px, 86%); justify-self: center; transform: none; animation: none; }
   .scene { min-height: auto; padding-block: 14vh; }
-  .tips { grid-template-columns: minmax(0, 1fr); }
+  .score-rows { grid-template-columns: minmax(0, 1fr); }
   .guess-option { padding: 14px 6px 10px; font-size: 14px; }
   .chapter { grid-template-columns: minmax(0, 1fr); grid-template-areas: "graphic" "steps"; }
   .chapter-graphic { height: 58svh; top: var(--nav-h); z-index: 1; padding-top: 8px; background: var(--surface-0); }
@@ -400,9 +464,10 @@ body[data-mood="connect"] .mood-connect, body[data-mood="dawn"] .mood-dawn { opa
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .js .scene :is(.typewriter li, .scene-stats, .vs-side, .vs-mark, .bubble, .typing, .mini-ad, .eye, .avatars li, .twin-quiz, .scene-note, .scene-lede) { opacity: 1; animation: none !important; }
-  .mood span, .realise li, .ten i, .guess-option, .avatars li, .avatar-miss i { transition: none; }
-  .realise li { opacity: 1; }
+  .js .scene :is(.typewriter li, .scene-stats, .vs-side, .vs-mark, .bubble, .typing, .mini-ad, .eye, .avatars li, .twin-quiz, .scene-note, .scene-lede, .slots-caption, .hook) { opacity: 1; animation: none !important; }
+  .strip { animation: none !important; transform: translateY(calc(-100% + clamp(84px, 10.8vw, 132px))); }
+  .mood span, .ten i, .guess-option, .avatars li, .avatar-miss i { transition: none; }
+  .js .finale :is(.answer-q, .answer, .answer-line, .answer-twist, .takeaway, .scorecard) { opacity: 1; animation: none !important; }
   .chapter.is-revealed .chart-plot > svg { animation: none; }
   .js .chapter:not(.is-revealed) .chart-plot > svg { clip-path: none; }
   .step, .chapter mark.hl, .chart [data-key] { transition: none; }

@@ -14,30 +14,30 @@
 </head>
 <body class="page-story-charts" data-mood="calm">
   <!-- Background colour that shifts with each act (main.js sets body[data-mood]). -->
-  <div class="mood" aria-hidden="true"><span class="mood-calm"></span><span class="mood-rival"></span><span class="mood-danger"></span><span class="mood-connect"></span><span class="mood-dawn"></span></div>
+  <div class="mood" aria-hidden="true"><span class="mood-calm"></span><span class="mood-rival"></span><span class="mood-grim"></span><span class="mood-danger"></span><span class="mood-connect"></span><span class="mood-dawn"></span></div>
 
   <nav class="site-nav" aria-label="Site">
     <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true"></span><span class="brand-name">Beyond the Algorithm</span></a>
     <div class="nav-links">
       <a href="index.html">Intro</a>
       <a href="dashboard.html" aria-current="page">Story</a>
-      <a href="findings.html">Findings</a>
     </div>
     <button id="theme-toggle" class="icon-btn" type="button" aria-label="Toggle dark mode"></button>
   </nav>
 
-  <!-- The story in five acts. Chapters pin a chart while text steps scroll past; main.js
-       tells each chart what to show as a step reaches the middle of the screen.
-       Every number comes from data/ads.json; the two scenes marked "illustration" do not. -->
+  <!-- The story in five acts. Chapters pin a chart while short text steps scroll past;
+       main.js tells each chart what to show as a step reaches the middle of the screen.
+       Every number comes from data/ads.json or data/brands.json; the chat scene in
+       Act III is marked as an illustration. -->
   <main class="storyline">
 
-    <!-- Opening: the guessing challenge -->
+    <!-- Opening: the guessing game -->
     <header class="opening" data-mood="calm" id="top">
       <p class="eyebrow reveal">A story in five acts · 356 real ads · 24 days</p>
       <h1 class="reveal" style="--delay: 60ms">Who knows you <em class="gradient-text">better</em>?</h1>
       <p class="story-lede reveal" style="--delay: 140ms">
-        Every time you scroll, Instagram and YouTube guess what you want.
-        Five of us logged every ad they showed us. <strong>Before we show you what we found, make your guesses.</strong>
+        Instagram and YouTube guess what you want every time you scroll. We logged every ad they showed five of us.
+        <strong>Make your guesses first.</strong>
       </p>
 
       <div class="game reveal" style="--delay: 220ms">
@@ -72,7 +72,7 @@
       </div>
     </header>
 
-    <!-- ACT I · Sound familiar? (everyone can relate) -->
+    <!-- ACT I · Sound familiar? -->
     <section class="scene scene-feed" id="act-1" data-mood="calm" aria-labelledby="act1-title">
       <div class="scene-text">
         <p class="act-label">Act I</p>
@@ -80,10 +80,9 @@
         <ol class="typewriter" aria-label="Swipe, skip, swipe, skip. Wait, how did it know?">
           <li>Swipe.</li><li>Skip.</li><li>Swipe.</li><li>Skip.</li><li class="tw-punch">…wait. How did it know?</li>
         </ol>
-        <p class="scene-note">For 24 days, five of us (P1–P5) logged every ad we saw, rated how personal it felt from 1 to 5, and wrote down why we thought we saw it.</p>
         <div class="scene-stats">
-          <div><b data-count="356">356</b><span>ads</span></div>
-          <div><b data-count="119">119</b><span>scroll sessions</span></div>
+          <div><b data-count="356">356</b><span>ads logged</span></div>
+          <div><b data-count="24">24</b><span>days</span></div>
           <div><b data-count="5">5</b><span>of us</span></div>
         </div>
       </div>
@@ -102,16 +101,14 @@
             <h2 id="ch1-title">What did we actually see?</h2>
           </header>
           <div class="chart" id="chart-treemap"></div>
-          <p class="try">Try it: hover a tile for its top brands, click one to highlight it.</p>
+          <p class="try">Hover a tile for its top brands.</p>
         </div>
       </div>
       <div class="chapter-steps">
-        <article class="step"><p class="step-num">1 / 3</p>
-          <p><strong>356 ads across 27 categories.</strong> Each tile is a category, sized by how many ads we saw.</p></article>
-        <article class="step"><p class="step-num">2 / 3</p>
-          <p><mark class="hl">Finance, Technology and Food/Drink</mark> alone made up more than a third of everything: 133 ads.</p></article>
-        <article class="step"><p class="step-num">3 / 3</p>
-          <p>Colour shows how relevant each category felt. Finance, the biggest, averaged just <strong>2.3 of 5</strong>. <mark class="hl">Seeing a lot of something didn't make it relevant.</mark></p></article>
+        <article class="step"><p class="step-num">1 / 2</p>
+          <p><strong>27 kinds of ads.</strong> <mark class="hl">Finance</mark> beat everything: 59 ads, and all five of us got them.</p></article>
+        <article class="step"><p class="step-num">2 / 2</p>
+          <p>The most common ads were rarely the relevant ones. Finance averaged <mark class="hl">2.3 out of 5</mark>.</p></article>
       </div>
     </section>
 
@@ -123,20 +120,20 @@
             <h2 id="ch2-title">Every dot is one ad</h2>
           </header>
           <div class="chart" id="chart-waffle"></div>
-          <p class="try">Try it: switch views to rearrange the dots, hover one for the ad behind it.</p>
+          <p class="try">Switch views to rearrange the dots.</p>
         </div>
       </div>
       <div class="chapter-steps">
-        <article class="step"><p class="step-num">1 / 3 · your guess</p>
-          <p>Stacked by how personal each ad felt, from 1 to 5. Most piled up at 1. <span class="reveal-line" data-reveal="count">Only <mark class="hl">26%</mark>, about 1 in 4, felt made for us (rated 4–5).</span></p></article>
+        <article class="step"><p class="step-num">Your guess</p>
+          <p>Stacked by how personal each felt. <span class="reveal-line" data-reveal="count">Only <mark class="hl">26%</mark>, about 1 in 4, felt made for us.</span></p></article>
         <article class="step"><p class="step-num">2 / 3</p>
-          <p>The apps did aim: <strong>190 ads</strong> matched an interest we'd listed. But only <mark class="hl">33% of those</mark> felt relevant (vs 19% of the rest). Aiming isn't the same as hitting.</p></article>
+          <p>Even ads that matched <strong>our own interests</strong>: <mark class="hl">two in three</mark> still didn't feel made for us.</p></article>
         <article class="step"><p class="step-num">3 / 3</p>
-          <p>Now light up the ads that felt <strong>too personal</strong>. <mark class="hl">33 of the 40</mark> sit in the 4 and 5 columns: the ones that fit best. Hold that thought.</p></article>
+          <p>The ones that felt <strong>too personal</strong>? Almost all were the best fits. <span class="hook-inline">Remember that. It gets worse.</span></p></article>
       </div>
     </section>
 
-    <!-- ACT II · The face-off (your guess, revealed) -->
+    <!-- ACT II · The face-off -->
     <section class="scene scene-vs" id="act-2" data-mood="rival" aria-labelledby="act2-title">
       <p class="act-label">Act II</p>
       <h2 class="act-title" id="act2-title">The face-off</h2>
@@ -145,30 +142,49 @@
         <span class="vs-mark">VS</span>
         <span class="vs-side vs-yt"><span class="yt-tile"><img src="img/youtube.svg" alt=""></span></span>
       </div>
-      <p class="scene-lede" data-reveal="app-pick">You haven't picked yet. Scroll on and judge for yourself.</p>
+      <p class="scene-lede" data-reveal="app-pick">You haven't picked yet. Judge for yourself.</p>
     </section>
 
-    <section class="chapter" id="ch-platforms" data-chapter="platforms" data-mood="rival" aria-labelledby="ch3-title">
+    <section class="chapter" id="ch-brands" data-chapter="brands" data-mood="rival" aria-labelledby="ch3-title">
       <div class="chapter-graphic">
         <div class="panel">
           <header class="panel-head">
-            <p class="rq">Act II · Instagram vs YouTube</p>
-            <h2 id="ch3-title">Which app aims better?</h2>
+            <p class="rq">Act II · Who was chasing us</p>
+            <h2 id="ch3-title">Every brand that came after us</h2>
           </header>
-          <div class="chart" id="chart-butterfly"></div>
-          <p class="try">Try it: hover a bar for the exact counts.</p>
+          <div class="chart" id="chart-cloud"></div>
+          <p class="try">Drag to spin it. Hover a brand for its count.</p>
         </div>
       </div>
       <div class="chapter-steps">
         <article class="step"><p class="step-num">1 / 4</p>
-          <p>Instagram grows to the left, YouTube to the right, on five measures of how well the ads fit us.</p></article>
+          <p><strong>57 brands</strong> showed us at least two ads. Bigger means more.</p></article>
         <article class="step"><p class="step-num">2 / 4</p>
-          <p>Aim first: both apps matched our interests <mark class="hl">exactly as often</mark>, 53.4% each. A dead heat.</p></article>
+          <p>Instagram's crowd: <mark class="hl">banks, food, beauty</mark>.</p></article>
         <article class="step"><p class="step-num">3 / 4</p>
-          <p>But we clicked Instagram ads <mark class="hl">three times as often</mark>: 11.1% against 3.4%.</p></article>
-        <article class="step"><p class="step-num">4 / 4 · your guess</p>
-          <p>And Instagram's ads <mark class="hl">felt too personal</mark> more often, 13.5% against 8.1%. <span class="reveal-line" data-reveal="app">Instagram felt more personal, without aiming any better.</span></p></article>
+          <p>YouTube's crowd: <mark class="hl">money transfers, AI… and casinos</mark>.</p></article>
+        <article class="step"><p class="step-num">Your guess</p>
+          <p>Both aimed at our interests <mark class="hl">exactly as often</mark> (53.4%). We clicked Instagram's <strong>3× more</strong>. <span class="reveal-line" data-reveal="app">Instagram felt more personal, without aiming any better.</span></p></article>
       </div>
+    </section>
+
+    <!-- The negative side: something common to us, that none of us wanted -->
+    <section class="scene scene-slots" id="act-2b" data-mood="grim" data-glide="Act II · Bets" aria-labelledby="slots-title">
+      <p class="act-label">The ads nobody asked for</p>
+      <h2 class="act-title" id="slots-title">Place your bets.</h2>
+      <div class="slots" aria-hidden="true">
+        <div class="reel"><div class="strip"><span>5</span><span>3</span><span>4</span><span>2</span><span>5</span><span>3</span><span>4</span><span>2</span><span>1</span></div></div>
+        <div class="reel"><div class="strip"><span>4</span><span>2</span><span>5</span><span>3</span><span>4</span><span>5</span><span>2</span><span>3</span><span>1</span></div></div>
+        <div class="reel"><div class="strip"><span>3</span><span>5</span><span>2</span><span>4</span><span>5</span><span>2</span><span>3</span><span>4</span><span>1</span></div></div>
+      </div>
+      <p class="slots-caption">How P1 rated the gambling ads that kept coming</p>
+      <div class="scene-stats">
+        <div><b data-count="20">20</b><span>gambling ads</span></div>
+        <div><b>0</b><span>matched anyone's interests</span></div>
+        <div><b>0</b><span>clicks</span></div>
+      </div>
+      <p class="scene-lede">P1 got 11 of them, all with no connection they could see. <strong>Ten were rated 1 out of 5.</strong></p>
+      <p class="hook">So why did they keep coming? <span>We still don't know.</span></p>
     </section>
 
     <!-- ACT III · The danger -->
@@ -176,8 +192,8 @@
       <div class="scene-text">
         <p class="act-label">Act III</p>
         <h2 class="act-title" id="act3-title">When it knows <em>too</em> much</h2>
-        <p class="scene-lede">You said it out loud. You never searched for it. <strong>Then it showed up.</strong></p>
-        <p class="scene-note">An illustration, not one of our ads. But it happened to us: <b>7 ads</b> came right after a conversation, and <b>6</b> of them felt too personal.</p>
+        <p class="scene-lede">You said it out loud. You never searched it. <strong>Then it showed up.</strong></p>
+        <p class="hook">Was it listening? <span>We can't prove it. You decide.</span></p>
       </div>
       <div class="chat-scene" aria-hidden="true">
         <div class="chat">
@@ -193,6 +209,7 @@
           </div>
           <span class="eye"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg></span>
         </div>
+        <p class="illustration-tag">Illustration</p>
       </div>
     </section>
 
@@ -204,28 +221,26 @@
             <h2 id="ch4-title">The closer it fits, the creepier it feels</h2>
           </header>
           <div class="chart" id="chart-flow"></div>
-          <p class="try">Try it: click any box to follow those ads, hover a ribbon for its count.</p>
+          <p class="try">Click a box to follow those ads.</p>
         </div>
       </div>
       <div class="chapter-steps">
-        <article class="step"><p class="step-num">1 / 4</p>
-          <p>Follow every ad from the connection we thought it had, to how relevant it felt, to whether it <strong>felt too personal</strong> (pink).</p></article>
-        <article class="step"><p class="step-num">2 / 4</p>
-          <p>The best fits first: <mark class="hl">35% of high-relevance ads</mark> felt too personal. Of the 163 that missed us, just 1 did.</p></article>
-        <article class="step"><p class="step-num">3 / 4</p>
-          <p>Ads we tied to a <strong>recent search</strong>: 86 of them, and 21 crossed the line.</p></article>
-        <article class="step"><p class="step-num">4 / 4</p>
-          <p>Ads that followed <strong>a conversation</strong>: <mark class="hl">6 of 7 felt too personal</mark>. Only 7 ads, and a belief rather than proof of how they were targeted. But it's the feeling everyone knows.</p></article>
+        <article class="step"><p class="step-num">1 / 3</p>
+          <p>Connection → our rating (1–5) → <strong>too personal?</strong> Pink means it crossed the line.</p></article>
+        <article class="step"><p class="step-num">2 / 3</p>
+          <p>Ads we rated <strong>5/5</strong>: <mark class="hl">16 of 24</mark> felt too personal. Rated 1/5? <strong>None</strong> of 123.</p></article>
+        <article class="step"><p class="step-num">3 / 3</p>
+          <p>After a <strong>conversation</strong>: <mark class="hl">6 of 7</mark> felt too personal.</p></article>
       </div>
     </section>
 
-    <!-- ACT IV · It's personal (connects the reader to the five of us) -->
+    <!-- ACT IV · It's personal -->
     <section class="scene scene-people" id="act-4" data-mood="connect" aria-labelledby="act4-title">
       <p class="act-label">Act IV</p>
       <h2 class="act-title" id="act4-title">Same apps. Five different feeds.</h2>
       <ul class="avatars" aria-label="The five of us and how often our ads missed"></ul>
       <fieldset class="twin-quiz">
-        <legend>Which one is you? How often do ads feel like they <em>get</em> you?</legend>
+        <legend>Which one is you? How often do ads <em>get</em> you?</legend>
         <div class="twin-options">
           <button type="button" data-answer="often" aria-pressed="false">Pretty often</button>
           <button type="button" data-answer="sometimes" aria-pressed="false">Sometimes</button>
@@ -243,49 +258,54 @@
             <h2 id="ch5-title">Is it the app, or is it you?</h2>
           </header>
           <div class="chart" id="chart-dumbbell"></div>
-          <p class="try">Try it: change the measure, or sort by the biggest gap.</p>
+          <p class="try">Change the measure or the order.</p>
         </div>
       </div>
       <div class="chapter-steps">
-        <article class="step"><p class="step-num">1 / 4</p>
-          <p>One row per person: a circle for Instagram, a square for YouTube, placed by how relevant the ads felt.</p></article>
-        <article class="step"><p class="step-num">2 / 4</p>
-          <p>For <strong>P4</strong>, Instagram felt <mark class="hl">more than a point</mark> more relevant than YouTube.</p></article>
-        <article class="step"><p class="step-num">3 / 4</p>
-          <p>For <strong>P2</strong> it flipped: YouTube was ahead by <mark class="hl">almost a point</mark>.</p></article>
-        <article class="step"><p class="step-num">4 / 4 · you</p>
-          <p>All together, the apps sit close. <mark class="hl">Who was scrolling mattered more than which app.</mark> <span class="reveal-line" data-reveal="twin"></span></p></article>
+        <article class="step"><p class="step-num">1 / 3</p>
+          <p>For <strong>P4</strong>, Instagram won by <mark class="hl">more than a point</mark>.</p></article>
+        <article class="step"><p class="step-num">2 / 3</p>
+          <p>For <strong>P2</strong>, YouTube won by <mark class="hl">almost a point</mark>.</p></article>
+        <article class="step"><p class="step-num">You</p>
+          <p><mark class="hl">The person mattered more than the app.</mark> <span class="reveal-line" data-reveal="twin"></span></p></article>
       </div>
     </section>
 
-    <!-- ACT V · The realisation -->
+    <!-- ACT V · The answer to the opening question -->
     <section class="finale" id="act-5" data-mood="dawn" aria-labelledby="act5-title">
-      <p class="act-label">Act V</p>
-      <h2 class="act-title" id="act5-title">The realisation</h2>
-      <ol class="realise">
-        <li>The algorithm doesn't know you.</li>
-        <li>It <em>guesses</em>.</li>
-        <li>Most of the time, it guesses wrong.</li>
-        <li>And when it guesses right, <mark class="hl">it feels like it's watching.</mark></li>
-      </ol>
+      <p class="act-label">Act V · The answer</p>
+      <p class="answer-q">Who knows you better?</p>
+      <h2 class="answer" id="act5-title"><em class="gradient-text">Neither.</em></h2>
+      <p class="answer-line">Both aimed at our interests equally: <b>53.4% = 53.4%</b>. Instagram just <em>felt</em> closer.</p>
+
+      <!-- The twist: share of ads that felt too personal at our lowest and highest relevance rating (filled in from the data by main.js). -->
+      <div class="answer-twist">
+        <p class="twist-intro">The better an ad fit us, the creepier it got.</p>
+        <div class="twist-pair">
+          <div class="twist-side">
+            <p class="twist-num" data-twist="from">0%</p>
+            <p class="twist-label">of ads we rated <b>1 out of 5</b><br>felt too personal <small data-twist-count="1">0 of 123 ads</small></p>
+          </div>
+          <span class="twist-arrow" aria-hidden="true">→</span>
+          <div class="twist-side">
+            <p class="twist-num is-hot" data-twist="to">67%</p>
+            <p class="twist-label">of ads we rated <b>5 out of 5</b><br>felt too personal <small data-twist-count="5">16 of 24 ads</small></p>
+          </div>
+        </div>
+      </div>
+
+      <p class="takeaway">The algorithm doesn't know you. It guesses.<br><mark class="hl">And when it guesses right, it feels like it's watching.</mark></p>
 
       <div class="scorecard" aria-live="polite">
-        <h3>Your guesses vs. what we found</h3>
+        <h3>Your guesses</h3>
         <div class="score-rows"></div>
       </div>
 
-      <h3 class="tips-title">Next time an ad feels a little too personal</h3>
-      <div class="tips">
-        <article><span class="tip-icon" aria-hidden="true">?</span><h4>Ask why</h4><p>Both apps can tell you why you're seeing an ad: look in the ad's menu.</p></article>
-        <article><span class="tip-icon" aria-hidden="true">⚙</span><h4>Tune it</h4><p>Both let you adjust or hide ad topics in your account settings.</p></article>
-        <article><span class="tip-icon" aria-hidden="true">!</span><h4>Notice it</h4><p>A creepy-good ad is a signal: it's worth asking what it was based on.</p></article>
-      </div>
-
       <div class="story-actions">
-        <a class="btn btn-lg btn-primary" href="findings.html">See the six numbers <span class="arrow" aria-hidden="true">→</span></a>
-        <button class="btn btn-lg btn-ghost" type="button" id="replay">Guess again</button>
+        <button class="btn btn-lg btn-primary" type="button" id="replay">Guess again <span aria-hidden="true">↺</span></button>
+        <a class="btn btn-lg btn-ghost" href="index.html">Back to the intro</a>
       </div>
-      <p class="outro-note">Self-reported by five participants (P1–P5): how ads felt to us, not what data either platform used.</p>
+      <p class="outro-note">356 ads · five participants (P1–P5) · Oct 10 – Nov 2, 2026. Self-reported: how ads felt to us, not what data either platform used.</p>
     </section>
   </main>
 

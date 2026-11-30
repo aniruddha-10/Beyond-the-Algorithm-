@@ -8,7 +8,7 @@ import * as d3 from "./d3.js";
 import { getState, onChange, filterAds, PARTICIPANTS } from "./state.js";
 import { renderFeed } from "./feed.js";
 import { createTreemap } from "./charts/treemap.js";
-import { createButterfly } from "./charts/butterfly.js";
+import { createWordCloud } from "./charts/wordCloud.js";
 import { createWaffle } from "./charts/waffle.js";
 import { createFlow } from "./charts/flow.js";
 import { createDumbbell } from "./charts/dumbbell.js";
@@ -102,7 +102,7 @@ function renderReveals() {
 
   $('[data-reveal="app-pick"]').innerHTML = guesses.app
     ? (guesses.app === "Tie" ? "You think they're <b>about the same</b>. Let's see." : `You picked <b>${guesses.app}</b>. Let's see if you're right.`)
-    : "You haven't picked yet. Scroll on and judge for yourself.";
+    : "You haven't picked yet. Judge for yourself.";
 
   const app = appVerdict();
   const appText = {
@@ -154,22 +154,20 @@ function renderScorecard() {
   const app = appVerdict();
   const count = countVerdict();
   const twin = TWIN[guesses.twin];
+  // One short line each: the answer itself is already on screen above.
   const rows = [
     {
-      q: "Who's better at targeting you?",
-      a: (app ? `${verdict(...app)} You said <b>${APP_NAME[guesses.app]}</b>. ` : "You didn't guess. ")
-        + "Both apps matched our interests equally (53.4%), but Instagram <b>felt</b> more personal: more relevant, 3× the clicks, and more often too personal.",
+      q: "Who knows you better?",
+      a: app ? `${verdict(...app)} You said <b>${APP_NAME[guesses.app]}</b>.` : "You didn't guess.",
     },
     {
-      q: "Out of 10 ads, how many feel made for you?",
-      a: (count ? `${verdict(...count)} You said <b>${guesses.count}</b>. ` : "You didn't guess. ")
-        + `We found <b>about 1 in 4</b> (${pct(madeForUs)}), and a third of those felt too personal.`,
+      q: "Ads out of 10 that feel made for you",
+      a: (count ? `${verdict(...count)} You said <b>${guesses.count}</b>. ` : "")
+        + `We found <b>${(madeForUs * 10).toFixed(1)}</b>.`,
     },
     {
-      q: "Which of the five of us are you?",
-      a: twin
-        ? `You're most like <b>${twin.id}</b>, whose ads missed ${pct(twin.missed)} of the time. The same two apps felt completely different to each of us.`
-        : "You skipped this one. Our five feeds ranged from 26% to 69% of ads missing.",
+      q: "Which of us are you?",
+      a: twin ? `You scroll like <b>${twin.id}</b>.` : "You skipped this one.",
     },
   ];
   $(".score-rows").innerHTML = rows.map((r) => `<div class="score-row"><p class="score-q">${r.q}</p><p class="score-a">${r.a}</p></div>`).join("");
@@ -194,7 +192,7 @@ const EVERYTHING = getState();
 const chapters = {
   categories: { view: createTreemap(el("chart-treemap"), { brands }), live: true },
   interests: { view: createWaffle(el("chart-waffle"), { view: "relevance" }), waitForReveal: true },
-  platforms: { view: createButterfly(el("chart-butterfly")) },
+  brands: { view: createWordCloud(el("chart-cloud"), { brands }), waitForReveal: true },
   privacy: { view: createFlow(el("chart-flow")) },
   people: { view: createDumbbell(el("chart-dumbbell")) },
 };
@@ -206,12 +204,12 @@ for (const [key, chapter] of Object.entries(chapters)) {
 // What each step shows, in the same order as the step cards in dashboard.html.
 const focusOn = (key) => (keys) => () => setFocus(key, keys);
 const STEPS = {
-  categories: [null, ["Finance", "Technology", "Food/Drink"], ["Finance", "Apps/Software"]].map(focusOn("categories")),
+  categories: [["Finance"], null].map(focusOn("categories")),
   interests: ["relevance", "match", "intrusive"].map((view) => () => chapters.interests.view.setView(view)),
-  platforms: [null, ["interestMatchRate"], ["clickRate"], ["intrusiveRate"]].map(focusOn("platforms")),
-  privacy: [[null], ["relevance", "high"], ["connection", "search"], ["connection", "talk"]]
+  brands: ["all", "instagram", "youtube", "all"].map((group) => () => chapters.brands.view.highlight(group)),
+  privacy: [[null], ["relevance", "r5"], ["connection", "talk"]]
     .map(([column, key]) => () => chapters.privacy.view.follow(column, key)),
-  people: [() => null, () => ["P4"], () => ["P2"], () => ["all", TWIN[guesses.twin]?.id].filter(Boolean)].map((keys) => () => {
+  people: [() => ["P4"], () => ["P2"], () => ["all", TWIN[guesses.twin]?.id].filter(Boolean)].map((keys) => () => {
     chapters.people.view.setMetric("avgRelevance");
     setFocus("people", keys());
   }),
@@ -267,9 +265,25 @@ once(Object.values(chapters).map((c) => c.section), 0.2, (section) => {
 // Scenes play their animation once, when they're well into view.
 once($$(".scene"), 0.35, (scene) => scene.classList.add("is-playing"));
 
-// The finale's four lines light up one after another.
-once([$(".realise")], 0.4, (list) => {
-  $$("li", list).forEach((li, i) => setTimeout(() => li.classList.add("is-lit"), reduceMotion ? 0 : i * 900));
+// The answer plays in once: "Neither." lands, then the twist counts from the
+// worst-fitting ads (rated 1) to the best (rated 5), computed from the data.
+const tooPersonalAt = (rating) => {
+  const rows = ads.filter((d) => d.relevance === rating);
+  return rows.filter((d) => d.intrusive).length / rows.length;
+};
+$('[data-twist="from"]').textContent = pct(tooPersonalAt(1));
+$('[data-twist="to"]').textContent = pct(tooPersonalAt(5));
+$$("[data-twist-count]").forEach((node) => {
+  const rows = ads.filter((d) => d.relevance === Number(node.dataset.twistCount));
+  node.textContent = `${rows.filter((d) => d.intrusive).length} of ${rows.length} ads`;
+});
+once([$(".finale")], 0.3, (finale) => {
+  finale.classList.add("is-playing");
+  if (reduceMotion) return;
+  const target = tooPersonalAt(5);
+  const to = $('[data-twist="to"]');
+  d3.select(to).text(pct(0)).transition().delay(1500).duration(1400).ease(d3.easeCubicOut)
+    .textTween(() => (t) => pct(target * t));
 });
 
 // The background mood follows whichever act is in the middle of the screen.
@@ -309,9 +323,9 @@ const stops = [
   { el: $(".opening"), label: "Your guesses" },
   ...$$(".scene, .chapter .step, .finale").map((node) => ({
     el: node,
-    label: node.matches(".step")
+    label: node.dataset.glide ?? (node.matches(".step")
       ? node.closest(".chapter").querySelector(".rq").textContent.split(" · ")[0]
-      : node.querySelector(".act-label").textContent,
+      : node.querySelector(".act-label").textContent),
   })),
 ];
 function stopTop(stop) {

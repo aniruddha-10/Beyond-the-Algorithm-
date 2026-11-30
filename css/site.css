@@ -1,5 +1,5 @@
 /* Shared theme for every page: colour tokens, fonts, nav, buttons, and the
-   story-page layouts (landing + findings). Dashboard-only styles live in style.css.
+   intro page layout. The story page's own styles live in style.css.
    Charts use the colour tokens through CSS variables
    (e.g. .style("fill", "var(--instagram)")) so dark mode works everywhere. */
 :root {
@@ -220,7 +220,7 @@ a { color: inherit; }
 }
 .js .reveal.is-in { opacity: 1; transform: none; }
 
-/* ---- Story pages (intro + findings): one screen of text cards, no charts ---- */
+/* ---- Story pages (the intro): one screen of text cards, no charts ---- */
 .story {
   position: relative;
   isolation: isolate;
@@ -244,31 +244,14 @@ a { color: inherit; }
   letter-spacing: -.02em;
   margin-top: 10px;
 }
-.story-question {
-  font-family: var(--font-serif);
-  font-weight: 400;
-  font-size: clamp(28px, 3vw, 42px);
-  line-height: 1.08;
-  letter-spacing: -.015em;
-  margin-top: 8px;
-}
-.story-lede { font-size: clamp(16px, 1.35vw, 19px); color: var(--text-secondary); max-width: 40em; margin-top: 16px; }
-.story-answer {
-  font-family: var(--font-serif);
-  font-size: clamp(18px, 1.7vw, 23px);
-  line-height: 1.3;
-  color: var(--text-secondary);
-  margin-top: 6px;
-  max-width: 64ch;
-}
-.story-answer em, .story-title em { font-style: italic; }
+.story-title em { font-style: italic; }
 .story-head .story-actions { margin-top: 18px; }
 
 .story-stats { display: flex; flex-wrap: wrap; gap: 10px clamp(20px, 3vw, 40px); margin-top: 20px; }
 .stat-num { font-family: var(--font-serif); font-size: clamp(28px, 2.6vw, 36px); line-height: 1; font-variant-numeric: tabular-nums; }
 .stat-label { font-family: var(--font-label); font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); margin-top: 6px; }
 
-.story-card, .number-tile, .detail-card {
+.story-card {
   background: var(--surface-1);
   border-radius: 20px;
   box-shadow: 0 1px 2px rgb(20 18 12 / .05), 0 10px 30px -18px rgb(20 18 12 / .22);
@@ -280,125 +263,12 @@ a.story-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
 .story-card h3 { font-family: var(--font-serif); font-weight: 450; font-size: 17px; line-height: 1.25; margin-top: 10px; }
 .story-card p { color: var(--text-secondary); font-size: 14px; margin-top: 8px; }
 .story-card strong { color: var(--text-primary); font-weight: 600; }
-.story-card .note { font-size: 12px; color: var(--text-muted); margin-top: auto; padding-top: 12px; }
-.card-top { display: flex; align-items: center; gap: 10px; }
-.card-icon {
-  width: 36px;
-  height: 36px;
-  flex: none;
-  display: grid;
-  place-items: center;
-  border-radius: 11px;
-  background: var(--surface-2);
-  color: var(--text-primary);
-}
-.card-icon svg { width: 19px; height: 19px; }
 .card-go { margin-top: auto; padding-top: 12px; font-size: 13px; color: var(--text-secondary); display: inline-flex; gap: 6px; }
 .card-go .arrow { transition: transform .2s; }
 a.story-card:hover .card-go { color: var(--text-primary); }
 a.story-card:hover .card-go .arrow { transform: translateX(3px); }
 
 /* Numbers written out as text rows inside a card */
-.figures { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
-.figures li { display: grid; grid-template-columns: 4.2rem minmax(0, 1fr); align-items: baseline; gap: 10px; }
-.figures b { font-family: var(--font-serif); font-weight: 400; font-size: 28px; line-height: 1; font-variant-numeric: tabular-nums; }
-.figures span { font-size: 14px; color: var(--text-secondary); }
-.figures small { color: var(--text-muted); font-size: 12px; margin-left: 4px; }
-/* Findings: the question and answer, six big numbers, and the card each one opens */
-.story-findings { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "numbers" "foot"; }
-.numbers { grid-area: numbers; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-.numbers-label { grid-column: 1 / -1; }
-.number-tile {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 6px;
-  min-height: 0;
-  padding: 18px 22px 20px;
-  border: 0;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition: transform .3s cubic-bezier(.2, .7, .2, 1), box-shadow .3s, opacity .2s;
-}
-.number-tile:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
-.number-tile.is-lifted { opacity: 0; } /* the card has lifted out of it */
-.tile-tag { font-family: var(--font-label); font-size: 11px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--text-muted); }
-.tile-number {
-  font-family: var(--font-serif);
-  font-weight: 500;
-  font-size: clamp(44px, 4.6vw, 72px);
-  line-height: 1;
-  letter-spacing: -.02em;
-  margin-top: auto; /* tag at the top, the number and its line at the bottom */
-  padding-top: 10px;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.tile-eq { font-family: var(--font-sans); font-size: .42em; font-weight: 500; color: var(--text-muted); vertical-align: middle; margin: 0 .15em; }
-.tile-line { font-size: 14.5px; color: var(--text-secondary); max-width: 26ch; }
-.tile-open {
-  position: absolute;
-  top: 14px;
-  right: 14px;
-  width: 28px;
-  height: 28px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--surface-2);
-  color: var(--text-primary);
-  font-size: 18px;
-  line-height: 1;
-  transition: transform .3s cubic-bezier(.2, .7, .2, 1), background .2s;
-}
-.number-tile:hover .tile-open { transform: rotate(90deg); background: var(--text-primary); color: var(--surface-1); }
-.numbers .number-tile:first-of-type .tile-number { background: var(--brand-gradient); -webkit-background-clip: text; background-clip: text; color: transparent; padding-right: .04em; }
-
-/* The detail card: a dialog that grows out of the tile (js/findings.js) */
-.detail-card {
-  width: min(560px, calc(100vw - 32px));
-  max-height: calc(100vh - 48px);
-  padding: 26px 30px 28px;
-  border: 0;
-  border-radius: 22px;
-  color: var(--text-primary);
-  box-shadow: var(--shadow), 0 0 0 1px var(--border);
-  overflow: auto;
-}
-.detail-card::backdrop {
-  background: color-mix(in srgb, var(--surface-0) 55%, transparent);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
-  animation: detail-fade .3s ease-out;
-}
-@keyframes detail-fade { from { opacity: 0; } }
-.detail-close {
-  position: absolute;
-  top: 14px;
-  right: 14px;
-  width: 30px;
-  height: 30px;
-  border: 0;
-  border-radius: 50%;
-  background: var(--surface-2);
-  color: var(--text-primary);
-  font: inherit;
-  font-size: 20px;
-  line-height: 1;
-  cursor: pointer;
-}
-.detail-close:hover { background: var(--text-primary); color: var(--surface-1); }
-.detail-body .detail-number { display: block; margin-top: 8px; padding-top: 0; font-size: clamp(48px, 5vw, 64px); }
-.detail-body h2 { font-family: var(--font-serif); font-weight: 500; font-size: clamp(22px, 2.2vw, 28px); line-height: 1.2; margin: 8px 36px 0 0; }
-.detail-body p { color: var(--text-secondary); font-size: 15px; line-height: 1.55; margin-top: 12px; }
-.detail-body strong { color: var(--text-primary); font-weight: 600; }
-.detail-body .note { font-size: 12.5px; color: var(--text-muted); margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--grid); }
-.detail-body mark.hl { animation: hl-sweep .8s cubic-bezier(.2, .7, .2, 1) .35s both; }
-@keyframes hl-sweep { from { background-size: 0% .55em; } }
-
 /* Intro: pitch + phone, then the four questions */
 .story-intro {
   grid-template-columns: minmax(0, 1.3fr) minmax(0, .7fr);
@@ -406,8 +276,7 @@ a.story-card:hover .card-go .arrow { transform: translateX(3px); }
 }
 .story-intro .phone { grid-area: phone; align-self: center; }
 .story-intro .story-head { align-self: center; }
-.story-intro .story-lede, .story-findings .story-lede { font-size: clamp(16px, 1.4vw, 19px); line-height: 1.55; max-width: 36em; }
-.story-findings .story-lede { max-width: 52em; }
+.story-intro .story-lede { font-size: clamp(16px, 1.4vw, 19px); line-height: 1.55; max-width: 36em; }
 .story-card > .kicker { display: block; }
 .story-lede strong { color: var(--text-primary); font-weight: 600; }
 .story-lede strong.gradient-text { color: transparent; font-weight: 700; }
@@ -463,25 +332,18 @@ a.story-card:hover .card-go { transform: translateX(3px); }
   body.page-story { min-height: 100vh; display: flex; flex-direction: column; }
   .page-story .site-nav { flex: none; }
   .page-story .story { flex: 1; width: min(1320px, 100% - 2 * var(--gutter)); gap: 12px; padding-block: 10px 12px; }
-  .story-findings { grid-template-rows: auto 1fr auto; align-content: center; }
-  .numbers { grid-template-rows: auto repeat(2, minmax(0, 1fr)); }
   .story-intro { grid-template-rows: auto auto auto; align-content: center; gap: 28px 40px; }
   .story-intro .phone { height: clamp(380px, calc(100vh - 330px), 540px); }
 }
 /* Shorter laptop screens: slightly smaller type so everything still fits in one view */
 @media (min-width: 1100px) and (max-height: 880px) {
   .story-title { font-size: clamp(40px, 4.2vw, 60px); }
-  .story-question { font-size: clamp(26px, 2.6vw, 34px); }
-  .story-answer { font-size: clamp(16px, 1.4vw, 19px); }
   .story-lede { font-size: 15.5px; margin-top: 12px; }
   .story-stats { margin-top: 16px; }
   .stat-num { font-size: 28px; }
   .story-card { padding: 14px 18px 16px; }
   .story-card h2 { font-size: 19px; margin-top: 8px; }
   .story-card p { font-size: 13px; }
-  .figures { gap: 5px; margin-top: 10px; }
-  .figures b { font-size: 24px; }
-  .card-icon { width: 32px; height: 32px; }
 }
 
 /* Soft animated colour glow behind heroes */
@@ -617,7 +479,6 @@ a.story-card:hover .card-go { transform: translateX(3px); }
 
 /* ---- Responsive ---- */
 @media (max-width: 1099px) {
-  .numbers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .story-intro { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "phone" "questions" "foot"; }
   .questions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .phone { transform: none; animation: none; height: 460px; justify-self: center; }
@@ -626,7 +487,7 @@ a.story-card:hover .card-go { transform: translateX(3px); }
   .app-badge-yt img { width: 36px; }
 }
 @media (max-width: 720px) {
-  .questions, .numbers { grid-template-columns: minmax(0, 1fr); }
+  .questions { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 560px) {
   .brand-name { display: none; }
@@ -637,8 +498,8 @@ a.story-card:hover .card-go { transform: translateX(3px); }
 /* Respect reduced motion: no drifting, scrolling or sliding */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .glow span, .phone, .feed, .app-badge, .detail-body mark.hl, .detail-card::backdrop { animation: none; }
+  .glow span, .phone, .feed, .app-badge { animation: none; }
   .js .reveal mark.hl { transition: none; }
   .js .reveal { transform: none; transition: opacity .3s; }
-  a.story-card:hover, .number-tile:hover, .btn-primary:hover { transform: none; }
+  a.story-card:hover, .btn-primary:hover { transform: none; }
 }
