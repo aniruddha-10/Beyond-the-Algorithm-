@@ -1,0 +1,50 @@
+{
+ "P1": [
+  "Technology",
+  "Food/Drink",
+  "Clothing/Fashion",
+  "Finance",
+  "Automotive",
+  "Education",
+  "Jobs/Careers",
+  "Fitness/Health"
+ ],
+ "P2": [
+  "Technology",
+  "Food/Drink",
+  "Clothing/Fashion",
+  "Music/Entertainment",
+  "Jobs/Careers",
+  "Dating/Social",
+  "Shopping/Retail",
+  "Apps/Software"
+ ],
+ "P3": [
+  "Travel",
+  "Fitness/Health",
+  "Sports/Outdoors",
+  "Food/Drink",
+  "Technology",
+  "Other"
+ ],
+ "P4": [
+  "Clothing/Fashion",
+  "Food/Drink",
+  "Travel",
+  "Fitness/Health",
+  "Technology",
+  "Automotive",
+  "Jobs/Careers",
+  "Streaming/Movies/TV"
+ ],
+ "P5": [
+  "Technology",
+  "Clothing/Fashion",
+  "Home/Lifestyle",
+  "Sports/Outdoors",
+  "Finance",
+  "Travel",
+  "Shopping/Retail",
+  "Politics/Government"
+ ]
+}
