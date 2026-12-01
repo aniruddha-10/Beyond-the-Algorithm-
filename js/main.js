@@ -183,14 +183,14 @@ const STEPS = {
     chapters.brands.view.setView(i === 0 ? "top" : "all");
     chapters.brands.view.highlight(group);
   }),
-  // Sankey: back to both apps (the step numbers count every ad), then trace one group or
+  // Sankey: back to both apps (the step numbers count every ad), then trace one rating or
   // every ribbon that ends in "too personal". The last step adds why those ads showed up.
   privacy: [
     null,
-    ["low", "low-tp", "low-fine", "tp", "fine"],
-    ["high", "high-tp", "high-fine", "tp", "fine"],
-    ["tp", "high", "high-tp", "mid-tp", "low-tp"],
-    ["tp", "high-tp", "mid-tp", "low-tp", ...["search", "talk", "shop", "other"].flatMap((r) => [`tp-${r}`, `why-${r}`])],
+    ["r1", "r1-tp", "r1-fine", "tp", "fine"],
+    ["r5", "r5-tp", "r5-fine", "tp", "fine"],
+    ["tp", "r5", "r4", ...[5, 4, 3, 2, 1].map((r) => `r${r}-tp`)],
+    ["tp", ...[5, 4, 3, 2, 1].map((r) => `r${r}-tp`), ...["search", "talk", "shop", "other"].flatMap((r) => [`tp-${r}`, `why-${r}`])],
   ].map((keys, i) => () => {
     chapters.privacy.view.setApp("all");
     chapters.privacy.view.setWhy(i === 4);
@@ -253,24 +253,24 @@ once(Object.values(chapters).map((c) => c.section), 0.2, (section) => {
 once($$(".scene"), 0.35, (scene) => scene.classList.add("is-playing"));
 
 // The answer plays in once: "Neither." lands, then the twist counts from the ads we
-// found not relevant (rated 1–2) to the relevant ones (rated 4–5), the Act III groups.
-const ratedIn = ([lo, hi]) => ads.filter((d) => d.relevance >= lo && d.relevance <= hi);
-const tooPersonalIn = (range) => {
-  const rows = ratedIn(range);
+// rated 1 out of 5 to the ones we rated 5, the two ends of the Act III Sankey.
+const ratedAt = (rating) => ads.filter((d) => d.relevance === rating);
+const tooPersonalAt = (rating) => {
+  const rows = ratedAt(rating);
   return rows.filter((d) => d.intrusive).length / rows.length;
 };
-const LOW = [1, 2], HIGH = [4, 5];
-$('[data-twist="from"]').textContent = pct(tooPersonalIn(LOW));
-$('[data-twist="to"]').textContent = pct(tooPersonalIn(HIGH));
+const LOW = 1, HIGH = 5;
+$('[data-twist="from"]').textContent = pct(tooPersonalAt(LOW));
+$('[data-twist="to"]').textContent = pct(tooPersonalAt(HIGH));
 $$("[data-twist-count]").forEach((node) => {
-  const rows = ratedIn(node.dataset.twistCount.split("-").map(Number));
+  const rows = ratedAt(Number(node.dataset.twistCount));
   node.textContent = `${rows.filter((d) => d.intrusive).length} of ${rows.length} ads`;
 });
 once([$(".finale")], 0.3, (finale) => finale.classList.add("is-playing"));
 once([$(".answer-twist")], 0.5, (twist) => {
   twist.classList.add("is-in");
   if (reduceMotion) return;
-  const target = tooPersonalIn(HIGH);
+  const target = tooPersonalAt(HIGH);
   const to = $('[data-twist="to"]');
   d3.select(to).text(pct(0)).transition().delay(700).duration(1400).ease(d3.easeCubicOut)
     .textTween(() => (t) => pct(target * t));
@@ -557,7 +557,7 @@ window.addEventListener("resize", debounce(() => {
   $$("[data-bet]").forEach((node) => { node.textContent = BET[node.dataset.bet]; });
   const side = (app) => {
     const rows = gamble.filter((d) => d.platform === app);
-    return { n: rows.length, match: rows.filter((d) => d.interestMatch).length, clicks: rows.filter((d) => d.clicked).length, fit: d3.mean(rows, (d) => d.relevance) };
+    return { n: rows.length, match: rows.filter((d) => d.interestMatch).length, clicks: rows.filter((d) => d.clicked).length };
   };
   const ig = side("Instagram");
   const yt = side("YouTube");
@@ -566,7 +566,6 @@ window.addEventListener("resize", debounce(() => {
     <span class="bet-name">${label}</span><span class="bet-r"><b>${b}</b>${bar ? `<i style="--w:${b / max}"></i>` : ""}</span></div>`;
   $(".bet-vs-rows").innerHTML = row("gambling ads", ig.n, yt.n, true)
     + row("matched our interests", ig.match, yt.match)
-    + row("average fit (1–5)", fmt1(ig.fit), fmt1(yt.fit))
     + row("clicks", ig.clicks, yt.clicks);
 }
 

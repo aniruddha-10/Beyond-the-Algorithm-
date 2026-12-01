@@ -214,7 +214,7 @@
         <p class="act-label">Act III</p>
         <h2 class="act-title" id="act3-title">When it knows <em>too</em> much</h2>
         <p class="scene-lede">You said it out loud. You never searched it. <strong>Then it showed up.</strong></p>
-        <p class="scene-note">It happened to us: <b>7 ads</b> came right after a conversation, and <b>6</b> of them felt too personal.</p>
+        <p class="scene-note"><b>7 ads</b> seemed to come right after a conversation. <b>6</b> of them felt too personal.</p>
         <p class="hook">Was it listening? <span>We can't prove it. You decide.</span></p>
       </div>
       <div class="chat-scene" aria-hidden="true">
@@ -244,20 +244,20 @@
             <p class="panel-sub">How does the percentage of ads perceived as intrusive change across relevance ratings?</p>
           </header>
           <div class="chart" id="chart-sankey"></div>
-          <p class="try">Hover a box or ribbon to trace it. Try “Why too personal?”.</p>
+          <p class="try">Hover a box or ribbon to trace it. Try “Why we think we saw them”.</p>
         </div>
       </div>
       <div class="chapter-steps">
-        <article class="step" data-target='rect[data-key="high"], rect[data-key="mid"], rect[data-key="low"]'><p class="step-num">1 / 5</p>
-          <p><span class="step-head">Pink means it crossed the line.</span>Every ad flows from <strong>how relevant</strong> we rated it (left) to <strong>how it felt</strong> (right). <strong>Pink</strong> ones felt too personal.</p></article>
-        <article class="step" data-target='rect[data-key="low"], g[data-key="low"]'><p class="step-num">2 / 5</p>
-          <p><span class="step-head">Not relevant? Only <em>1 of 163</em> felt creepy.</span>Ads that weren't relevant to us: only <mark class="hl">1 of 163</mark> felt too personal.</p></article>
-        <article class="step" data-target='rect[data-key="high"], g[data-key="high"]'><p class="step-num">3 / 5</p>
-          <p><span class="step-head">Relevant? <em>1 in 3</em> felt creepy.</span>Ads that were relevant: <mark class="hl">33 of 94</mark>, about 1 in 3. The better it fit, the creepier it felt.</p></article>
+        <article class="step" data-target='rect[data-key^="r"]'><p class="step-num">1 / 5</p>
+          <p><span class="step-head">Pink means it crossed the line.</span>Every ad flows from the <strong>rating</strong> we gave it, 1 to 5 (left), to <strong>how it felt</strong> (right). <strong>Pink</strong> ones felt too personal.</p></article>
+        <article class="step" data-target='rect[data-key="r1"], g[data-key="r1"]'><p class="step-num">2 / 5</p>
+          <p><span class="step-head">Rated 1/5? <em>None of 123</em> felt creepy.</span>Ads we rated <strong>1 out of 5</strong>, not relevant: <mark class="hl">none of 123</mark> felt too personal.</p></article>
+        <article class="step" data-target='rect[data-key="r5"], g[data-key="r5"]'><p class="step-num">3 / 5</p>
+          <p><span class="step-head">Rated 5/5? <em>2 in 3</em> felt creepy.</span>Ads we rated <strong>5 out of 5</strong>, a specific need: <mark class="hl">16 of 24</mark>. The better it fit, the creepier it felt.</p></article>
         <article class="step" data-target='rect[data-key="tp"], g[data-key="tp"]'><p class="step-num">4 / 5</p>
-          <p><span class="step-head"><em>33 of 40</em> creepy ads fit us well.</span>Of the <strong>40 ads</strong> that felt too personal, <mark class="hl">33</mark> were ones we found relevant.</p></article>
+          <p><span class="step-head"><em>33 of 40</em> creepy ads fit us well.</span>Of the <strong>40 ads</strong> that felt too personal, <mark class="hl">33</mark> were ones we rated 4 or 5.</p></article>
         <article class="step" data-target='[data-key^="why-"]'><p class="step-num">5 / 5 · Why?</p>
-          <p><span class="step-head">We talked. It showed up. <em>6 of 7</em>.</span>Over half, <mark class="hl">21 of 40</mark>, followed something we'd <strong>searched for</strong> or shown interest in. And <strong>6 of the 7</strong> ads that came right after a conversation felt too personal.</p></article>
+          <p><span class="step-head">Our best guesses, <em>not proof</em>.</span>We noted why we <em>thought</em> each ad appeared. For <mark class="hl">21 of 40</mark> too-personal ads, we guessed a <strong>search or interest</strong>. 7 ads seemed to follow a conversation and 6 of those felt too personal, but 7 is a small number.</p></article>
         <p class="tease" aria-hidden="true">Next: same apps, five <em>completely</em> different feeds. <span>↓</span></p>
       </div>
     </section>
@@ -333,18 +333,18 @@
           Yet we rated Instagram's ads <b data-dh="igRel">2.64</b> out of 5, and YouTube's <b data-dh="ytRel">2.37</b>.</p>
       </div>
 
-      <!-- The twist: share of ads that felt too personal for ads we found not relevant vs relevant (filled in from the data by main.js). -->
+      <!-- The twist: share of ads that felt too personal at our lowest and highest rating (filled in from the data by main.js). -->
       <div class="answer-twist">
         <p class="twist-intro">Remember Act III: the better an ad fit us, the creepier it got.</p>
         <div class="twist-pair">
           <div class="twist-side">
-            <p class="twist-num" data-twist="from">1%</p>
-            <p class="twist-label">of ads that weren't relevant <b>(rated 1–2)</b><br>felt too personal <small data-twist-count="1-2">1 of 163 ads</small></p>
+            <p class="twist-num" data-twist="from">0%</p>
+            <p class="twist-label">of ads we rated <b>1 out of 5</b><br>felt too personal <small data-twist-count="1">0 of 123 ads</small></p>
           </div>
           <span class="twist-arrow" aria-hidden="true">→</span>
           <div class="twist-side">
-            <p class="twist-num is-hot" data-twist="to">35%</p>
-            <p class="twist-label">of ads that were relevant <b>(rated 4–5)</b><br>felt too personal <small data-twist-count="4-5">33 of 94 ads</small></p>
+            <p class="twist-num is-hot" data-twist="to">67%</p>
+            <p class="twist-label">of ads we rated <b>5 out of 5</b><br>felt too personal <small data-twist-count="5">16 of 24 ads</small></p>
           </div>
         </div>
       </div>

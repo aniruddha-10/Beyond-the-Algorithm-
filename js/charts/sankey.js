@@ -2,28 +2,26 @@
 // Owner: TBD
 // Contract: see the header of treemap.js.
 //
-// Two columns, one idea. Left: how relevant we rated each ad (three groups: not relevant
-// 1–2, somewhat 3, relevant 4–5, the same "relevant = 4 or 5" as the dot chart).
-// Right: whether it felt too personal. Ribbon thickness = number of ads; pink ribbons end
-// in "too personal". The point you should see at once: the thick pink ribbon comes from
-// the relevant ads. Each left box says what share of it felt too personal.
-// "Why?" adds a third column for the too-personal ads only: why we think we saw them
+// Two columns, one idea. Left: the relevance rating we gave each ad, all five kept apart
+// (5 = a specific need at the top, down to 1 = not relevant), since each means something
+// different. Right: whether it felt too personal. Ribbon thickness = number of ads; pink
+// ribbons end in "too personal". The point you should see at once: the pink ribbons come
+// from the top of the column. Each left box says what share of it felt too personal.
+// "Why we think we saw them" adds a third column for the too-personal ads only: why we think we saw them
 // (a search or interest, a conversation, shopping, something else), from the "reason"
 // we logged for each ad. The rest of the chart slides left to make room.
 // Interaction: hover a box or ribbon to trace it (counts in the tooltip); show both apps
 // or one ("Both apps / Instagram / YouTube"), and the ribbons re-flow.
-// Boxes, ribbons and labels carry data-key ("high", "high-tp", "tp", "tp-search",
+// Boxes, ribbons and labels carry data-key ("r5", "r5-tp", "tp", "tp-search",
 // "why-search", …) for story steps. Counts every ad once.
 // Returns { update, setApp, setWhy }.
 import * as d3 from "../d3.js";
 import { intrusiveColor } from "../theme.js";
 import { showTooltip, hideTooltip } from "../tooltip.js";
 
-const SOURCES = [
-  { key: "high", name: "Relevant", rated: "rated 4–5", test: (r) => r >= 4 },
-  { key: "mid", name: "Somewhat", rated: "rated 3", test: (r) => r === 3 },
-  { key: "low", name: "Not relevant", rated: "rated 1–2", test: (r) => r <= 2 },
-];
+// The ratings exactly as we logged them, 5 at the top. Notes are the scale's own anchors.
+const NOTE = { 5: "specific need", 3: "general interest", 1: "not relevant" };
+const SOURCES = [5, 4, 3, 2, 1].map((r) => ({ key: `r${r}`, rating: r, name: `Rated ${r}/5`, note: NOTE[r], test: (v) => v === r }));
 const TARGETS = [
   { key: "tp", name: "Too personal" },
   { key: "fine", name: "Felt fine" },
@@ -39,7 +37,7 @@ const REASON_OF = new Map(REASONS.flatMap((r) => (r.logged ?? []).map((l) => [l,
 const reasonOf = (d) => REASON_OF.get(d.reason) ?? "other";
 const APPS = [["all", "Both apps"], ["Instagram", "Instagram"], ["YouTube", "YouTube"]];
 const NODE_W = 12;
-const GAP = 16;      // space between boxes in a column
+const GAP = 12;      // space between boxes in a column
 const COMPACT = 520; // narrower plots use shorter labels
 const pct = d3.format(".0%");
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -57,7 +55,7 @@ export function createSankey(container) {
     .text((d) => d[1])
     .on("click", (event, d) => setApp(d[0]));
   const whyButton = controls.append("div").attr("class", "chart-toggle")
-    .append("button").attr("type", "button").text("Why too personal?")
+    .append("button").attr("type", "button").text("Why we think we saw them")
     .on("click", () => setWhy(!why));
   const legend = controls.append("div").attr("class", "legend");
   const plot = root.append("div").attr("class", "chart-plot");
@@ -93,7 +91,7 @@ export function createSankey(container) {
     const height = plot.node().clientHeight;
     const compact = width < COMPACT;
     svg.attr("width", width).attr("height", height).attr("viewBox", [0, 0, width, height])
-      .attr("aria-label", `${sources.map((s) => `${s.name} (${s.rated}): ${s.tp} of ${s.n} felt too personal`).join(". ")}.${why ? ` Why the ${tpRows.length} too-personal ads showed up: ${reasons.map((r) => `${r.name} ${r.n}`).join(", ")}.` : ""}`);
+      .attr("aria-label", `${sources.map((s) => `${s.name}: ${s.tp} of ${s.n} felt too personal`).join(". ")}.${why ? ` Why the ${tpRows.length} too-personal ads showed up: ${reasons.map((r) => `${r.name} ${r.n}`).join(", ")}.` : ""}`);
 
     // Geometry: one scale for every column, so a ribbon is as thick at both ends.
     const leftW = compact ? 116 : 168;
@@ -106,6 +104,16 @@ export function createSankey(container) {
     const xM = why ? xL + (xR - xL) * 0.56 : xR;
     let y = top;
     for (const s of sources) { s.x = xL; s.y0 = y; s.y1 = y + s.n * k; y = s.y1 + GAP; }
+    // Left labels sit beside their box, but small boxes (24 ads rated 5) are shorter than a
+    // label, so labels keep a minimum distance: push down, then back up from the bottom.
+    const minSep = compact ? 38 : 52;
+    sources.forEach((s) => { s.labelY = (s.y0 + s.y1) / 2; });
+    sources[0].labelY = Math.max(sources[0].labelY, top + (compact ? 10 : 22)); // keep the top label inside the chart
+    for (let i = 1; i < sources.length; i++) sources[i].labelY = Math.max(sources[i].labelY, sources[i - 1].labelY + minSep);
+    for (let i = sources.length - 1; i >= 0; i--) {
+      const cap = i === sources.length - 1 ? height - (compact ? 22 : 28) : sources[i + 1].labelY - minSep;
+      sources[i].labelY = Math.min(sources[i].labelY, cap);
+    }
     // The middle column has one gap, so it gets the left column's spare gap too: both columns line up.
     y = top;
     for (const t of targets) { t.x = xM; t.y0 = y; t.y1 = y + t.n * k; y = t.y1 + GAP * (SOURCES.length - 1); }
@@ -172,7 +180,7 @@ export function createSankey(container) {
     // Labels: left boxes say what they are and how many felt too personal (the big number);
     // the others say their name and count.
     const place = (d) => {
-      if (d.side === "left") return { x: d.x - 10, y: (d.y0 + d.y1) / 2, anchor: "end" };
+      if (d.side === "left") return { x: d.x - 10, y: d.labelY, anchor: "end" };
       if (d.side === "right") return { x: d.x + NODE_W + 8, y: (d.y0 + d.y1) / 2, anchor: "start" };
       // Middle boxes: beside the box, except "Too personal" with reasons showing, which sits above it.
       if (why && d.key === "tp") return { x: d.x + NODE_W, y: d.y0 - 22, anchor: "end" };
@@ -197,8 +205,9 @@ export function createSankey(container) {
       const p = place(d);
       let lines, dy;
       if (d.side === "left") {
-        lines = [d.name, compact ? `${d.rated.replace("rated ", "")} · ${d.n} ads` : `${d.rated} · ${d.n} ads`];
-        dy = compact ? [-19, -6, 16] : [-24, -9, 19]; // the share that felt too personal is the big number
+        // Phones fold the label into two lines ("5/5 · 24 ads", then the share) so five fit.
+        lines = compact ? [`${d.rating}/5 · ${d.n} ads`, ""] : [d.name, d.note ? `${d.note} · ${d.n} ads` : `${d.n} ads`];
+        dy = compact ? [-7, 0, 12] : [-20, -5, 20]; // the share that felt too personal is the big number
       } else if (d.side === "right") {
         lines = [compact ? d.short : d.name, `${d.n} ads`];
         dy = [-6, 8, 0];
@@ -257,12 +266,12 @@ function tipForLink(l) {
     return `<strong>Too personal → ${l.target.name}</strong><br>${l.value} of the ${l.source.n} too-personal ads
       <br><span class="muted">We think we saw them because of ${l.target.about}</span>`;
   }
-  return `<strong>${l.source.name} → ${l.target.name}</strong><br>${l.value} of ${l.source.n} ads (${pct(l.source.n ? l.value / l.source.n : 0)})
-    <br><span class="muted">${l.source.name}: ads we ${l.source.rated} out of 5</span>`;
+  return `<strong>${l.source.name} → ${l.target.name}</strong><br>${l.value} of ${l.source.n} ads (${pct(l.source.n ? l.value / l.source.n : 0)})`
+    + (l.source.note ? `<br><span class="muted">${l.source.rating} out of 5 means ${l.source.note}</span>` : "");
 }
 
 function tipForNode(d, total, tpTotal) {
-  if (d.side === "left") return `<strong>${d.name}</strong> · ads we ${d.rated} out of 5<br>${d.n} ads · ${d.tp} felt too personal (${pct(d.rate)})`;
+  if (d.side === "left") return `<strong>Rated ${d.rating} out of 5</strong>${d.note ? ` · ${d.note}` : ""}<br>${d.n} ads · ${d.tp} felt too personal (${pct(d.rate)})`;
   if (d.side === "right") {
     return `<strong>${d.name}</strong><br>${d.n} of the ${tpTotal} too-personal ads
       <br>${d.n} of the ${d.all} ads that came from ${d.about} felt too personal (${pct(d.all ? d.n / d.all : 0)})`;
