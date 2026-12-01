@@ -26,6 +26,7 @@ css/site.css            shared theme for all pages: colours (light + dark), font
 css/style.css           story page layout + shared chart styles
 data/ads.json           cleaned ads, one record per ad (generated, committed)
 data/brands.json        brand counts by category + platform, never by person (generated, committed)
+data/interests.json     each person's locked interest list (P1–P5), from the spreadsheet's Participants sheet; used by the treemap tour
 data/raw/               original spreadsheet, NOT committed (gitignored)
 img/                    Instagram and YouTube logos (simple SVGs, used to label the platforms)
 scripts/prepare_data.py spreadsheet → JSON
