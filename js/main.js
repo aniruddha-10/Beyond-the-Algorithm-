@@ -10,7 +10,7 @@ import { renderFeed } from "./feed.js";
 import { createTreemap } from "./charts/treemap.js";
 import { createWordCloud } from "./charts/wordCloud.js";
 import { createWaffle } from "./charts/waffle.js";
-import { createStackedBars } from "./charts/stackedBars.js";
+import { createSankey } from "./charts/sankey.js";
 import { createDumbbell } from "./charts/dumbbell.js";
 
 const ads = await d3.json("data/ads.json");
@@ -209,7 +209,7 @@ const chapters = {
   categories: { view: createTreemap(el("chart-treemap"), { brands }), live: true },
   interests: { view: createWaffle(el("chart-waffle")), waitForReveal: true },
   brands: { view: createWordCloud(el("chart-cloud"), { brands }), waitForReveal: true },
-  privacy: { view: createStackedBars(el("chart-stacked")), waitForReveal: true },
+  privacy: { view: createSankey(el("chart-sankey")), waitForReveal: true },
   people: { view: createDumbbell(el("chart-dumbbell")) },
 };
 for (const [key, chapter] of Object.entries(chapters)) {
@@ -231,9 +231,17 @@ const STEPS = {
     chapters.brands.view.setView(i === 0 ? "top" : "all");
     chapters.brands.view.highlight(group);
   }),
-  // Stacked bars: which rating bars stay bright, and whether they're split by app (last step).
-  privacy: [null, ["r1"], ["r5"], null].map((keys, i) => () => {
-    chapters.privacy.view.setSplit(i === 3);
+  // Sankey: back to both apps (the step numbers count every ad), then trace one group or
+  // every ribbon that ends in "too personal". The last step adds why those ads showed up.
+  privacy: [
+    null,
+    ["low", "low-tp", "low-fine", "tp", "fine"],
+    ["high", "high-tp", "high-fine", "tp", "fine"],
+    ["tp", "high", "high-tp", "mid-tp", "low-tp"],
+    ["tp", "high-tp", "mid-tp", "low-tp", ...["search", "talk", "shop", "other"].flatMap((r) => [`tp-${r}`, `why-${r}`])],
+  ].map((keys, i) => () => {
+    chapters.privacy.view.setApp("all");
+    chapters.privacy.view.setWhy(i === 4);
     setFocus("privacy", keys);
   }),
   people: [() => ["P4"], () => ["P2"], () => ["all", TWIN[guesses.twin]?.id].filter(Boolean)].map((keys) => () => {
@@ -292,22 +300,24 @@ once(Object.values(chapters).map((c) => c.section), 0.2, (section) => {
 // Scenes play their animation once, when they're well into view.
 once($$(".scene"), 0.35, (scene) => scene.classList.add("is-playing"));
 
-// The answer plays in once: "Neither." lands, then the twist counts from the
-// worst-fitting ads (rated 1) to the best (rated 5), computed from the data.
-const tooPersonalAt = (rating) => {
-  const rows = ads.filter((d) => d.relevance === rating);
+// The answer plays in once: "Neither." lands, then the twist counts from the ads we
+// found not relevant (rated 1–2) to the relevant ones (rated 4–5), the Act III groups.
+const ratedIn = ([lo, hi]) => ads.filter((d) => d.relevance >= lo && d.relevance <= hi);
+const tooPersonalIn = (range) => {
+  const rows = ratedIn(range);
   return rows.filter((d) => d.intrusive).length / rows.length;
 };
-$('[data-twist="from"]').textContent = pct(tooPersonalAt(1));
-$('[data-twist="to"]').textContent = pct(tooPersonalAt(5));
+const LOW = [1, 2], HIGH = [4, 5];
+$('[data-twist="from"]').textContent = pct(tooPersonalIn(LOW));
+$('[data-twist="to"]').textContent = pct(tooPersonalIn(HIGH));
 $$("[data-twist-count]").forEach((node) => {
-  const rows = ads.filter((d) => d.relevance === Number(node.dataset.twistCount));
+  const rows = ratedIn(node.dataset.twistCount.split("-").map(Number));
   node.textContent = `${rows.filter((d) => d.intrusive).length} of ${rows.length} ads`;
 });
 once([$(".finale")], 0.3, (finale) => {
   finale.classList.add("is-playing");
   if (reduceMotion) return;
-  const target = tooPersonalAt(5);
+  const target = tooPersonalIn(HIGH);
   const to = $('[data-twist="to"]');
   d3.select(to).text(pct(0)).transition().delay(1500).duration(1400).ease(d3.easeCubicOut)
     .textTween(() => (t) => pct(target * t));

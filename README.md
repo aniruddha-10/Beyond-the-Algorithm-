@@ -49,10 +49,10 @@ js/charts/*.js          one file per chart, one owner per file
 | 3D word cloud: brands, sized by ads and coloured by which app showed them more (opens on our top 3) | `js/charts/wordCloud.js` | RQ1 | TBD |
 | Dumbbell: each person, both platforms | `js/charts/dumbbell.js` | RQ4 | TBD |
 | Waffle: every ad as a dot, by interest match and relevance | `js/charts/waffle.js` | RQ2 | TBD |
-| Stacked bars: share of ads that felt too personal at each relevance rating | `js/charts/stackedBars.js` | RQ3 | TBD |
+| Sankey: how relevant we rated an ad → whether it felt too personal → why (for the too-personal ones) | `js/charts/sankey.js` | RQ3 | TBD |
 | Story shell: chapters, steps, cards, styling | `js/main.js`, `js/*.js`, `css/` | n/a | TBD |
 
-All five charts are built. Story order: Act I treemap → waffle, Act II word cloud, then the gambling scene ("the ads nobody asked for"), Act III stacked bars, Act IV dumbbell, then Act V: the answer to the opening question and your scorecard.
+All five charts are built. Story order: Act I treemap → waffle, Act II word cloud, then the gambling scene ("the ads nobody asked for"), Act III Sankey, Act IV dumbbell, then Act V: the answer to the opening question and your scorecard.
 
 ## The chart contract
 
@@ -140,4 +140,4 @@ Already enabled: Pages serves `main` / `/ (root)`. The site updates a minute or 
 
 ## GenAI note for the report
 
-The repo scaffold (data-prep script, filter bar, summary cards, shared state/metrics/theme modules, chart placeholders and this README) was generated with Claude Code, as were the intro page, the site theme and the scrolling story page. All five charts (treemap, 3D word cloud, dumbbell, waffle and the stacked bars) were also generated with Claude Code, the waffle and stacked bars from designs written by the team. List any other GenAI use in the Contributions section.
+The repo scaffold (data-prep script, filter bar, summary cards, shared state/metrics/theme modules, chart placeholders and this README) was generated with Claude Code, as were the intro page, the site theme and the scrolling story page. All five charts (treemap, 3D word cloud, dumbbell, waffle and the Sankey) were also generated with Claude Code, the waffle and Sankey from designs written by the team. List any other GenAI use in the Contributions section.

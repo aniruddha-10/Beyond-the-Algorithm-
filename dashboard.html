@@ -230,19 +230,21 @@
             <h2 id="ch4-title">When Relevant Becomes Uncomfortable</h2>
             <p class="panel-sub">How does the percentage of ads perceived as intrusive change across relevance ratings?</p>
           </header>
-          <div class="chart" id="chart-stacked"></div>
-          <p class="try">Hover a bar for the counts. Try “Instagram vs YouTube”.</p>
+          <div class="chart" id="chart-sankey"></div>
+          <p class="try">Hover a box or ribbon to trace it. Try “Why too personal?”.</p>
         </div>
       </div>
       <div class="chapter-steps">
-        <article class="step"><p class="step-num">1 / 4</p>
-          <p>Each bar is every ad we gave one <strong>rating</strong>. <strong>Pink</strong> is the share that felt too personal.</p></article>
-        <article class="step"><p class="step-num">2 / 4</p>
-          <p>Ads we rated <strong>1/5</strong>, not relevant: <mark class="hl">none of 123</mark> felt too personal.</p></article>
-        <article class="step"><p class="step-num">3 / 4</p>
-          <p>Ads we rated <strong>5/5</strong>, a specific need: <mark class="hl">16 of 24</mark>. The better it fit, the creepier it felt.</p></article>
-        <article class="step"><p class="step-num">4 / 4</p>
-          <p>Split by app, it climbs on <strong>both</strong>. At 5/5: Instagram <mark class="hl">14 of 19</mark>, YouTube 2 of 5.</p></article>
+        <article class="step"><p class="step-num">1 / 5</p>
+          <p>Every ad flows from <strong>how relevant</strong> we rated it (left) to <strong>how it felt</strong> (right). <strong>Pink</strong> ones felt too personal.</p></article>
+        <article class="step"><p class="step-num">2 / 5</p>
+          <p>Ads that weren't relevant to us: only <mark class="hl">1 of 163</mark> felt too personal.</p></article>
+        <article class="step"><p class="step-num">3 / 5</p>
+          <p>Ads that were relevant: <mark class="hl">33 of 94</mark>, about 1 in 3. The better it fit, the creepier it felt.</p></article>
+        <article class="step"><p class="step-num">4 / 5</p>
+          <p>Of the <strong>40 ads</strong> that felt too personal, <mark class="hl">33</mark> were ones we found relevant.</p></article>
+        <article class="step"><p class="step-num">5 / 5 · Why?</p>
+          <p>Over half, <mark class="hl">21 of 40</mark>, followed something we'd <strong>searched for</strong> or shown interest in. And <strong>6 of the 7</strong> ads that came right after a conversation felt too personal.</p></article>
       </div>
     </section>
 
@@ -291,18 +293,18 @@
       <h2 class="answer" id="act5-title"><em class="gradient-text">Neither.</em></h2>
       <p class="answer-line">Both aimed at our interests equally: <b>53.4% = 53.4%</b>. Instagram just <em>felt</em> closer.</p>
 
-      <!-- The twist: share of ads that felt too personal at our lowest and highest relevance rating (filled in from the data by main.js). -->
+      <!-- The twist: share of ads that felt too personal for ads we found not relevant vs relevant (filled in from the data by main.js). -->
       <div class="answer-twist">
         <p class="twist-intro">Remember Act III: the better an ad fit us, the creepier it got.</p>
         <div class="twist-pair">
           <div class="twist-side">
-            <p class="twist-num" data-twist="from">0%</p>
-            <p class="twist-label">of ads we rated <b>1 out of 5</b><br>felt too personal <small data-twist-count="1">0 of 123 ads</small></p>
+            <p class="twist-num" data-twist="from">1%</p>
+            <p class="twist-label">of ads that weren't relevant <b>(rated 1–2)</b><br>felt too personal <small data-twist-count="1-2">1 of 163 ads</small></p>
           </div>
           <span class="twist-arrow" aria-hidden="true">→</span>
           <div class="twist-side">
-            <p class="twist-num is-hot" data-twist="to">67%</p>
-            <p class="twist-label">of ads we rated <b>5 out of 5</b><br>felt too personal <small data-twist-count="5">16 of 24 ads</small></p>
+            <p class="twist-num is-hot" data-twist="to">35%</p>
+            <p class="twist-label">of ads that were relevant <b>(rated 4–5)</b><br>felt too personal <small data-twist-count="4-5">33 of 94 ads</small></p>
           </div>
         </div>
       </div>
