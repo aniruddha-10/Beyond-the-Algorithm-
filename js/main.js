@@ -82,13 +82,13 @@ function renderReveals() {
 
   const app = appVerdict();
   const appText = {
-    Instagram: "You picked Instagram: it <b>felt</b> more personal, but it didn't aim any better.",
-    YouTube: "You picked YouTube, but Instagram felt more personal, and both aimed the same.",
-    Tie: "You said “about the same”: they aimed the same, but Instagram felt more personal.",
+    Instagram: "You picked Instagram: it <b>felt</b> more personal, but it didn't match our interests any more often.",
+    YouTube: "You picked YouTube, but Instagram felt more personal, and both matched our interests equally.",
+    Tie: "You said “about the same”: they matched our interests equally, but Instagram felt more personal.",
   };
   $('[data-reveal="app"]').innerHTML = app
     ? `${verdict(...app)} ${appText[guesses.app]}`
-    : "Instagram felt more personal, without aiming any better.";
+    : "Instagram felt more personal, without matching our interests any more often.";
 
   const twin = TWIN[guesses.twin];
   $('[data-reveal="twin"]').innerHTML = twin
@@ -277,30 +277,34 @@ once([$(".answer-twist")], 0.5, (twist) => {
 });
 once($$(".takeaway, .scorecard"), 0.4, (node) => node.classList.add("is-in"));
 
-// The dead heat: the share of each app's ads that matched our interests. Both count up
-// together and land on the same number; the zoom shows the two decimals.
+// The finale's comparison: effective personalization per app (an ad that matched an interest
+// we listed AND that we rated 4–5) counts up; the zoom then shows that interest matches on
+// their own were a tie to two decimals.
 const appRows = (app) => ads.filter((d) => d.platform === app);
+const isEffective = (d) => d.interestMatch && d.relevance >= 4;
+const effectiveShare = (app) => appRows(app).filter(isEffective).length / appRows(app).length;
 const matchShare = (app) => appRows(app).filter((d) => d.interestMatch).length / appRows(app).length;
 const appMean = (app) => d3.mean(appRows(app), (d) => d.relevance);
+const EFFECTIVE = { ig: effectiveShare("Instagram"), yt: effectiveShare("YouTube") };
 const HEAT = { ig: matchShare("Instagram"), yt: matchShare("YouTube") };
-const coarse = d3.format(".1%");
+const coarse = d3.format(".0%");
 const fine = d3.format(".2%");
-$('[data-dh="ig"]').textContent = coarse(HEAT.ig);
-$('[data-dh="yt"]').textContent = coarse(HEAT.yt);
+$('[data-dh="ig"]').textContent = coarse(EFFECTIVE.ig);
+$('[data-dh="yt"]').textContent = coarse(EFFECTIVE.yt);
 $('[data-dh="igFine"]').textContent = fine(HEAT.ig);
 $('[data-dh="ytFine"]').textContent = fine(HEAT.yt);
 $('[data-dh="gap"]').textContent = Math.abs(HEAT.ig - HEAT.yt) * 100 < 0.005 ? "0.00" : (Math.abs(HEAT.ig - HEAT.yt) * 100).toFixed(2);
 $('[data-dh="igRel"]').textContent = appMean("Instagram").toFixed(2);
 $('[data-dh="ytRel"]').textContent = appMean("YouTube").toFixed(2);
 for (const [key, app] of [["ig", "Instagram"], ["yt", "YouTube"]]) {
-  $(`[data-dh-count="${key}"]`).textContent = `${appRows(app).filter((d) => d.interestMatch).length} of ${appRows(app).length} ads`;
+  $(`[data-dh-count="${key}"]`).textContent = `${appRows(app).filter(isEffective).length} of ${appRows(app).length} ads`;
 }
 once([$(".deadheat")], 0.45, (heat) => {
   heat.classList.add("is-in");
   if (reduceMotion) return;
   for (const key of ["ig", "yt"]) {
     d3.select(`[data-dh="${key}"]`).text(coarse(0)).transition().delay(400).duration(1500).ease(d3.easeCubicOut)
-      .textTween(() => (t) => coarse(HEAT[key] * t));
+      .textTween(() => (t) => coarse(EFFECTIVE[key] * t));
   }
 });
 

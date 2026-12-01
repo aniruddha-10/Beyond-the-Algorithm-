@@ -126,6 +126,7 @@
             <p class="panel-sub">Of the 356 ads we encountered, how many matched our interests and actually felt relevant?</p>
           </header>
           <div class="chart" id="chart-waffle"></div>
+          <p class="chart-def"><b>Effectively personalized</b> = matched an interest we listed <em>and</em> we rated it 4–5: <b>63 of 356 ads (18%)</b>. It doesn't show whether the apps actually used our interests.</p>
           <p class="try">Click any dot to see the real ad behind it. Switch apps above.</p>
         </div>
       </div>
@@ -133,7 +134,7 @@
         <article class="step" data-target='[data-key="matched"], [data-key="unmatched"]'><p class="step-num">Your guess</p>
           <p><span class="step-head">Only <em>1 in 4</em> felt made for us.</span>Each dot is one ad. <strong>Blue</strong> ones felt relevant: we rated them 4 or 5 out of 5. <span class="reveal-line" data-reveal="count">Only <mark class="hl">26%</mark>, about 1 in 4, felt made for us.</span></p></article>
         <article class="step" data-target='[data-key="matched"]'><p class="step-num">2 / 3</p>
-          <p><span class="step-head">Our own interests? <em>2 in 3</em> still missed.</span>Ads that matched <strong>our own interests</strong>: only <mark class="hl">63 of 190</mark> felt relevant. Two in three didn't.</p></article>
+          <p><span class="step-head">Our own interests? <em>2 in 3</em> still missed.</span>Ads that matched <strong>our own interests</strong>: only <mark class="hl">63 of 190</mark> felt relevant. Two in three didn't. Those 63 are what we call <strong>effectively personalized</strong>.</p></article>
         <article class="step" data-target='[data-key="unmatched"]'><p class="step-num">3 / 3</p>
           <p><span class="step-head">A match doesn’t mean it matters.</span>Ads that didn't match: <strong>31 of 166</strong>. A match helps a little. <mark class="hl">It doesn't mean it matters.</mark></p></article>
         <p class="tease" aria-hidden="true">Next: Instagram vs YouTube. Did <em>your</em> pick win? <span>↓</span></p>
@@ -172,7 +173,7 @@
         <article class="step"><p class="step-num">3 / 4</p>
           <p><span class="step-head">YouTube sold us <em>money, AI… casinos</em>.</span>YouTube's crowd: <mark class="hl">money transfers, AI… and casinos</mark>.</p></article>
         <article class="step"><p class="step-num">Your guess</p>
-          <p><span class="step-head">Same aim. Instagram got <em>3×</em> the clicks.</span>Both aimed at our interests <mark class="hl">exactly as often</mark> (53.4%). We clicked Instagram's <strong>3× more</strong>. <span class="reveal-line" data-reveal="app">Instagram felt more personal, without aiming any better.</span></p></article>
+          <p><span class="step-head">Same match rate. Instagram got <em>3×</em> the clicks.</span>Both matched our interests <mark class="hl">exactly as often</mark> (53.4%). We clicked Instagram's <strong>3× more</strong>. <span class="reveal-line" data-reveal="app">Instagram felt more personal, without matching our interests any more often.</span></p></article>
         <p class="tease" aria-hidden="true">Next: 20 ads that <em>none</em> of us asked for. <span>↓</span></p>
       </div>
     </section>
@@ -297,7 +298,7 @@
           <p><span class="step-head">P2: YouTube, <em>by a mile</em>.</span>For <strong>P2</strong>, YouTube won by <mark class="hl">almost a point</mark>.</p></article>
         <article class="step" data-target='g[data-key="all"]'><p class="step-num">You</p>
           <p><span class="step-head">It’s <em>you</em>, not the app.</span><mark class="hl">The person mattered more than the app.</mark> <span class="reveal-line" data-reveal="twin"></span></p></article>
-        <p class="tease" aria-hidden="true">Next: the answer, and two numbers that are <em>almost too equal</em>. <span>↓</span></p>
+        <p class="tease" aria-hidden="true">Next: the answer, measured by <em>our own definition</em>. <span>↓</span></p>
       </div>
     </section>
 
@@ -306,36 +307,37 @@
       <p class="act-label">Act V · The answer</p>
       <p class="answer-q">Who knows you better?</p>
       <h2 class="answer" id="act5-title"><em class="gradient-text">Neither.</em></h2>
-      <p class="answer-line">Both aimed at our interests equally: <b>53.4% = 53.4%</b>. Instagram just <em>felt</em> closer.</p>
+      <p class="answer-line">By our definition, fewer than <b>1 in 5</b> ads was effectively personalized on either app. Instagram only <em>felt</em> a little closer.</p>
 
-      <!-- The dead heat: share of each app's ads that matched our interests (filled in from the data by main.js). -->
-      <div class="deadheat" aria-label="Share of ads that matched our interests on each app">
-        <p class="dh-kicker">Ads that matched our interests</p>
+      <!-- Effective personalization per app (matched an interest we listed and felt relevant, i.e. rated 4–5), then
+           the interest-match tie on its own (all filled in from the data by main.js). -->
+      <div class="deadheat" aria-label="Share of ads that were effectively personalized on each app">
+        <p class="dh-kicker">Effectively personalized: matched an interest we listed <em>and</em> felt relevant</p>
         <div class="dh-row">
           <div class="dh-side">
             <span class="dh-logo"><img src="img/instagram.svg" alt="" width="44" height="44"></span>
-            <b class="dh-num" data-dh="ig">53.4%</b>
-            <small data-dh-count="ig">111 of 208 ads</small>
+            <b class="dh-num" data-dh="ig">19%</b>
+            <small data-dh-count="ig">39 of 208 ads</small>
           </div>
-          <span class="dh-eq" aria-hidden="true">=</span>
+          <span class="dh-eq" aria-hidden="true">≈</span>
           <div class="dh-side">
             <span class="dh-logo yt-tile"><img src="img/youtube.svg" alt="" width="30"></span>
-            <b class="dh-num" data-dh="yt">53.4%</b>
-            <small data-dh-count="yt">79 of 148 ads</small>
+            <b class="dh-num" data-dh="yt">16%</b>
+            <small data-dh-count="yt">24 of 148 ads</small>
           </div>
         </div>
         <div class="dh-zoom">
-          <p class="dh-zoom-label"><span aria-hidden="true">🔍</span> Zoom in to two decimals</p>
+          <p class="dh-zoom-label"><span aria-hidden="true">🔍</span> Interest matches alone, to two decimals</p>
           <p class="dh-fine"><b data-dh="igFine">53.37%</b> <span>vs</span> <b data-dh="ytFine">53.38%</b></p>
           <p class="dh-gap">A gap of <mark class="hl" data-dh="gap">0.01</mark> percentage points.</p>
         </div>
-        <p class="dh-punch">Two apps, two algorithms, the same aim to the hundredth of a percent.<br>
-          Yet we rated Instagram's ads <b data-dh="igRel">2.64</b> out of 5, and YouTube's <b data-dh="ytRel">2.37</b>.</p>
+        <p class="dh-punch">Matching our interests was a tie. Feeling relevant was not:<br>
+          we rated Instagram's ads <b data-dh="igRel">2.64</b> out of 5, and YouTube's <b data-dh="ytRel">2.37</b>.</p>
       </div>
 
       <!-- The twist: share of ads that felt too personal at our lowest and highest rating (filled in from the data by main.js). -->
       <div class="answer-twist">
-        <p class="twist-intro">Remember Act III: the better an ad fit us, the creepier it got.</p>
+        <p class="twist-intro">Remember Act III: in our ratings, ads that fit us better were more often too personal.</p>
         <div class="twist-pair">
           <div class="twist-side">
             <p class="twist-num" data-twist="from">0%</p>
@@ -349,7 +351,7 @@
         </div>
       </div>
 
-      <p class="takeaway">The algorithm doesn't know you. It guesses.<br><mark class="hl">And when it guesses right, it feels like it's watching.</mark></p>
+      <p class="takeaway">Matching our interests wasn't the same as being relevant to us.<br><mark class="hl">And the ads that did feel relevant were the ones most likely to feel too personal.</mark></p>
 
       <div class="scorecard" aria-live="polite">
         <h3>Your guesses</h3>
