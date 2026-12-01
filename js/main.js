@@ -196,7 +196,8 @@ const STEPS = {
     chapters.privacy.view.setWhy(i === 4);
     setFocus("privacy", keys);
   }),
-  people: [() => ["P4"], () => ["P2"], () => ["all", TWIN[guesses.twin]?.id].filter(Boolean)].map((keys) => () => {
+  // Last step: light up the reader's quiz match, or every person if they skipped the quiz.
+  people: [() => ["P4"], () => ["P2"], () => (TWIN[guesses.twin] ? [TWIN[guesses.twin].id] : null)].map((keys) => () => {
     chapters.people.view.setMetric("avgRelevance");
     setFocus("people", keys());
   }),

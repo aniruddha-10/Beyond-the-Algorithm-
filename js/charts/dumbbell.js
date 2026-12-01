@@ -3,7 +3,7 @@
 // Contract: see the header of treemap.js.
 //
 // One row per participant: circle = Instagram, square = YouTube, joined by a
-// line. A last "All" row follows the pooled / each-person-equally toggle.
+// line. There is no combined row: the chart is about how the five of us differ.
 // The chart always compares both platforms, so it ignores the platform filter.
 import * as d3 from "../d3.js";
 import { filterAds, PARTICIPANTS } from "../state.js";
@@ -57,7 +57,7 @@ export function createDumbbell(container) {
     const left = 52;
     const right = Math.min(120, Math.max(84, width * 0.2));
 
-    // Per person: metric for each platform. Plus one "All" row.
+    // Per person: metric for each platform.
     const people = PARTICIPANTS
       .map((participant) => ({ participant, rows: base.filter((d) => d.participant === participant) }))
       .filter((d) => d.rows.length);
@@ -69,11 +69,6 @@ export function createDumbbell(container) {
     for (const d of data) d.gap = d.Instagram.value - d.YouTube.value;
     if (order === "gap") {
       data.sort((a, b) => (Number.isFinite(b.gap) - Number.isFinite(a.gap)) || Math.abs(b.gap) - Math.abs(a.gap));
-    }
-    if (people.length > 1) {
-      const all = { id: "all", label: "All", isAll: true, ...rowsFor(base) };
-      all.gap = all.Instagram.value - all.YouTube.value;
-      data = [...data, all];
     }
 
     // Rows share whatever height the panel gives the plot.
@@ -121,18 +116,12 @@ export function createDumbbell(container) {
     const glide = (sel) => (animate ? sel.transition(t) : sel);
 
     const row = svg.append("g").selectAll("g").data(data).join("g")
-      .attr("data-key", (d) => d.id) // the story can focus a person (P1–P5) or "all"
+      .attr("data-key", (d) => d.id) // the story can focus a person (P1–P5)
       .attr("transform", (d, i) => `translate(0,${was(d)?.y ?? y(i)})`)
       .style("opacity", (d) => (animate && !was(d) ? 0 : 1));
     glide(row).attr("transform", (d, i) => `translate(0,${y(i)})`).style("opacity", 1);
 
-    // Divider above "All".
-    row.filter((d) => d.isAll).append("line")
-      .attr("x1", 0).attr("x2", width).attr("y1", -ROW_H / 2).attr("y2", -ROW_H / 2)
-      .style("stroke", "var(--border)");
-
-    // Row labels.
-    // Row labels (ad counts and the All row's weighting are in the tooltip).
+    // Row labels (ad counts are in the tooltip).
     row.append("text").attr("y", 4)
       .style("fill", "var(--text-primary)").style("font-weight", 600).style("font-size", "13px")
       .text((d) => d.label);
@@ -151,7 +140,7 @@ export function createDumbbell(container) {
       .style("fill", (d) => (isFew(d, platform) ? "var(--surface-1)" : platformColor(platform)))
       .style("stroke", (d) => (isFew(d, platform) ? platformColor(platform) : "var(--surface-1)"))
       .style("stroke-width", 2);
-    const isFew = (d, p) => !d.isAll && d[p].n < FEW_ADS;
+    const isFew = (d, p) => d[p].n < FEW_ADS;
     const square = marker(row, "YouTube", "rect")
       .attr("x", (d) => startX(d, "YouTube") - (r - 1)).attr("y", -(r - 1)).attr("width", 2 * (r - 1)).attr("height", 2 * (r - 1)).attr("rx", 2);
     glide(square).attr("x", (d) => pos(d, "YouTube") - (r - 1));
@@ -170,7 +159,7 @@ export function createDumbbell(container) {
     row.append("rect")
       .attr("x", 0).attr("y", -ROW_H / 2).attr("width", width).attr("height", ROW_H)
       .style("fill", "transparent")
-      .on("mousemove", (event, d) => showTooltip(event, tooltipFor(d, metric, state)))
+      .on("mousemove", (event, d) => showTooltip(event, tooltipFor(d, metric)))
       .on("mouseleave", hideTooltip);
 
     previous = new Map(data.map((d, i) => [d.id, { y: y(i), Instagram: pos(d, "Instagram"), YouTube: pos(d, "YouTube") }]));
@@ -200,14 +189,12 @@ function gapText(d, isRate) {
   return `${diff > 0 ? SHORT.Instagram : SHORT.YouTube} +${Math.abs(Number(shown)).toFixed(isRate ? 1 : 2)}${isRate ? " pts" : ""}`;
 }
 
-function tooltipFor(d, metric, state) {
+function tooltipFor(d, metric) {
   const line = (p) => {
     const m = d[p];
     if (!m.n) return `${p}: no ads`;
-    const few = !d.isAll && m.n < FEW_ADS ? ` <span class="muted">(few ads)</span>` : "";
-    const people = d.isAll && state.weighting === "balanced" ? `, average of ${m.people} people` : "";
-    return `${p}: ${metric.format(m.value)} <span class="muted">(${m.n} ads${people})</span>${few}`;
+    const few = m.n < FEW_ADS ? ` <span class="muted">(few ads)</span>` : "";
+    return `${p}: ${metric.format(m.value)} <span class="muted">(${m.n} ads)</span>${few}`;
   };
-  const title = d.isAll ? `All selected people · ${state.weighting === "balanced" ? "each person equally" : "every ad once"}` : d.label;
-  return `<strong>${title}</strong> · ${metric.label}<br>${line("Instagram")}<br>${line("YouTube")}`;
+  return `<strong>${d.label}</strong> · ${metric.label}<br>${line("Instagram")}<br>${line("YouTube")}`;
 }
