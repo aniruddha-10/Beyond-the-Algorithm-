@@ -29,7 +29,7 @@ body[data-mood="connect"] .mood-connect, body[data-mood="dawn"] .mood-dawn { opa
 .opening h1 em { font-style: italic; }
 .opening .story-lede { font-size: clamp(16px, 1.5vw, 20px); line-height: 1.55; max-width: 38em; }
 .opening .story-lede strong { color: var(--text-primary); }
-.game { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin-top: 36px; }
+.game { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; max-width: 640px; margin-top: 36px; }
 .guess {
   min-width: 0;
   display: flex;
@@ -40,8 +40,6 @@ body[data-mood="connect"] .mood-connect, body[data-mood="dawn"] .mood-dawn { opa
   box-shadow: 0 1px 2px rgb(20 18 12 / .05), 0 16px 40px -24px rgb(20 18 12 / .3), 0 0 0 1px var(--border);
   transition: opacity .5s, transform .5s cubic-bezier(.2, .7, .2, 1), filter .5s;
 }
-/* Guess 2 waits, faded and a little lower, until guess 1 is picked. */
-.guess.is-waiting { opacity: .35; transform: translateY(10px); filter: saturate(.4); pointer-events: none; }
 .guess-kicker { font-family: var(--font-label); font-size: 11.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--text-muted); }
 .guess-q { margin-top: 10px; font-family: var(--font-serif); font-weight: 450; font-size: clamp(21px, 1.9vw, 26px); line-height: 1.25; }
 .guess-q em { font-style: italic; }
@@ -60,27 +58,6 @@ body[data-mood="connect"] .mood-connect, body[data-mood="dawn"] .mood-dawn { opa
 .yt-tile { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 13px; background: #fff; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .08); }
 .yt-tile img { width: 32px !important; height: auto !important; border-radius: 0 !important; }
 .tie-tile { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 13px; background: var(--brand-gradient); color: #fff; font-size: 28px; font-weight: 700; }
-/* Ten little "ads": they tick on as the slider moves */
-.ten { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 7px; margin-top: auto; padding-top: 22px; }
-.ten i { display: grid; place-items: center; aspect-ratio: 3 / 4; border-radius: 8px; background: var(--surface-2); color: transparent; transition: background .25s, color .25s, transform .3s cubic-bezier(.3, 1.6, .5, 1); }
-.ten i svg { width: 60%; height: 60%; }
-.ten i.is-on { background: var(--brand-gradient); color: #fff; transform: translateY(-4px); }
-.slider-row { display: flex; align-items: center; gap: 12px; margin-top: 18px; }
-.slider-end { font-size: 12px; font-weight: 600; color: var(--text-muted); font-variant-numeric: tabular-nums; }
-.slider-row input {
-  flex: 1;
-  height: 6px;
-  -webkit-appearance: none;
-  appearance: none;
-  border-radius: 999px;
-  background: linear-gradient(90deg, var(--instagram), var(--youtube)) 0 / var(--fill, 50%) 100% no-repeat, var(--surface-2);
-  cursor: pointer;
-}
-.slider-row input::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%; background: var(--text-primary); border: 3px solid var(--surface-1); box-shadow: 0 2px 8px rgb(0 0 0 / .35); }
-.slider-row input::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--text-primary); border: 3px solid var(--surface-1); box-shadow: 0 2px 8px rgb(0 0 0 / .35); }
-.guess-reaction { margin-top: 14px; font-size: 15px; color: var(--text-secondary); }
-.guess-reaction .slider-value { font-family: var(--font-serif); font-size: 30px; font-weight: 500; color: var(--text-primary); vertical-align: -3px; }
-.reaction-text { color: var(--text-primary); font-style: italic; }
 .game-foot { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin-top: 4px; }
 .game-status { color: var(--text-muted); font-size: 14px; }
 #lock-in.is-ready { animation: ready-pulse 1.8s ease-out 2; }
@@ -537,7 +514,7 @@ body[data-mood="grim"] .mood-grim { opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
   .js .scene :is(.typewriter li, .scene-stats, .vs-side, .vs-mark, .bubble, .typing, .mini-ad, .eye, .avatars li, .twin-quiz, .scene-note, .scene-lede, .slots-caption, .hook) { opacity: 1; animation: none !important; }
   .strip { animation: none !important; transform: translateY(calc(-100% + clamp(84px, 10.8vw, 132px))); }
-  .mood span, .ten i, .guess-option, .avatars li, .avatar-miss i { transition: none; }
+  .mood span, .guess-option, .avatars li, .avatar-miss i { transition: none; }
   .js .finale :is(.answer-q, .answer, .answer-line, .answer-twist, .takeaway, .scorecard) { opacity: 1; animation: none !important; }
   .chapter.is-revealed .chart-plot > svg { animation: none; }
   .js .chapter:not(.is-revealed) .chart-plot > svg { clip-path: none; }

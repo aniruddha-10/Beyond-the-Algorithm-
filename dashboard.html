@@ -37,13 +37,13 @@
       <h1 class="reveal" style="--delay: 60ms">Who knows you <em class="gradient-text">better</em>?</h1>
       <p class="story-lede reveal" style="--delay: 140ms">
         Instagram and YouTube guess what you want every time you scroll. We logged every ad they showed five of us.
-        <strong>Make your guesses first.</strong>
+        <strong>Make your guess first.</strong>
       </p>
 
-      <!-- Two quick guesses, one after the other (main.js reveals guess 2 once guess 1 is picked). -->
+      <!-- One quick guess; the story checks it as it goes. -->
       <div class="game reveal" style="--delay: 220ms">
         <section class="guess" id="guess-app" aria-labelledby="guess-app-q">
-          <p class="guess-kicker">Guess 1 of 2</p>
+          <p class="guess-kicker">Your guess</p>
           <h2 class="guess-q" id="guess-app-q">Think of your own feed. Which app's ads feel more like <em>you</em>?</h2>
           <div class="guess-options" role="group" aria-labelledby="guess-app-q">
             <button type="button" class="guess-option" data-value="Instagram" aria-pressed="false">
@@ -56,18 +56,6 @@
               <span class="tie-tile" aria-hidden="true">=</span><span>Same thing</span>
             </button>
           </div>
-        </section>
-
-        <section class="guess guess-count is-waiting" id="guess-count" aria-labelledby="guess-count-q">
-          <p class="guess-kicker">Guess 2 of 2</p>
-          <h2 class="guess-q" id="guess-count-q">Be honest: of the next 10 ads you scroll past, how many will feel <em>made for you</em>?</h2>
-          <div class="ten" aria-hidden="true"></div>
-          <div class="slider-row">
-            <span class="slider-end" aria-hidden="true">0</span>
-            <input type="range" min="0" max="10" step="1" value="5" aria-label="Ads out of 10 that will feel made for you">
-            <span class="slider-end" aria-hidden="true">10</span>
-          </div>
-          <p class="guess-reaction" aria-live="polite"><b class="slider-value">5</b> of 10 · <span class="reaction-text">Drag to guess.</span></p>
         </section>
 
         <div class="game-foot">

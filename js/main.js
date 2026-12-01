@@ -40,57 +40,26 @@ const TWIN_WORDS = { often: "pretty often", sometimes: "sometimes", rarely: "alm
 // ---------------------------------------------------------------------------
 // Your guesses: kept for this visit (and in this browser, if storage is allowed).
 const KEY = "bta-guesses";
-let guesses = { app: null, count: null, twin: null };
+let guesses = { app: null, twin: null };
 try { guesses = { ...guesses, ...JSON.parse(localStorage.getItem(KEY) ?? "{}") }; } catch { /* storage unavailable */ }
 function saveGuesses() {
   try { localStorage.setItem(KEY, JSON.stringify(guesses)); } catch { /* storage unavailable: guesses last this visit */ }
   renderReveals();
 }
 
-// Guess 1: which app.
+// The opening guess: which app.
 const appOptions = $$("#guess-app .guess-option");
 appOptions.forEach((button) => button.addEventListener("click", () => {
-  const first = !guesses.app;
   guesses.app = button.dataset.value;
   if (!reduceMotion) button.animate([{ transform: "scale(.94)" }, { transform: "scale(1.03)" }, { transform: "none" }], { duration: 320 });
   saveGuesses();
-  // The second guess slides in after the first; bring it into view on small screens.
-  if (first) $("#guess-count").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "nearest" });
 }));
-
-// Guess 2: how many of 10. Ten little "ads" light up as the slider moves, with a reaction.
-const slider = $("#guess-count input");
-const ten = $("#guess-count .ten");
-ten.innerHTML = '<i><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></i>'.repeat(10);
-slider.addEventListener("input", () => {
-  guesses.count = Number(slider.value);
-  saveGuesses();
-});
-const REACTIONS = [
-  [0, "Zero? Brutal. Let's see."],
-  [2, "A realist."],
-  [4, "A fair guess."],
-  [6, "Optimistic."],
-  [8, "You trust the algorithm."],
-  [10, "Wow. They really know you."],
-];
-const reactionFor = (n) => REACTIONS.find(([max]) => n <= max)[1];
 
 function renderGame() {
   appOptions.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.value === guesses.app)));
   $("#guess-app .guess-options").classList.toggle("has-pick", Boolean(guesses.app));
-  $("#guess-count").classList.toggle("is-waiting", !guesses.app && guesses.count === null);
-  const count = guesses.count ?? Number(slider.value);
-  slider.value = count;
-  slider.style.setProperty("--fill", `${count * 10}%`);
-  $(".slider-value").textContent = count;
-  $(".reaction-text").textContent = guesses.count === null ? "Drag to guess." : reactionFor(count);
-  $$("i", ten).forEach((box, i) => box.classList.toggle("is-on", i < count));
-  const status = $(".game-status");
-  $("#lock-in").classList.toggle("is-ready", Boolean(guesses.app && guesses.count !== null));
-  if (guesses.app && guesses.count !== null) status.textContent = "Locked in. We'll check you as the story goes.";
-  else if (guesses.app) status.textContent = "One more guess.";
-  else status.textContent = "Pick an app to start.";
+  $("#lock-in").classList.toggle("is-ready", Boolean(guesses.app));
+  $(".game-status").textContent = guesses.app ? "Locked in. We'll check you as the story goes." : "Pick an app to start.";
 }
 
 // ---------------------------------------------------------------------------
@@ -98,23 +67,13 @@ function renderGame() {
 const APP_NAME = { Instagram: "Instagram", YouTube: "YouTube", Tie: "“about the same”" };
 const verdict = (kind, text) => `<span class="verdict is-${kind}">${text}</span>`;
 
-function countVerdict() {
-  if (guesses.count === null) return null;
-  const off = Math.abs(guesses.count - madeForUs * 10);
-  return off <= 1 ? ["right", "Spot on"] : off <= 3 ? ["half", "Close"] : ["wrong", "Not quite"];
-}
 function appVerdict() {
   return { Instagram: ["half", "Half right"], Tie: ["half", "Half right"], YouTube: ["wrong", "Not this time"] }[guesses.app] ?? null;
 }
 
 function renderReveals() {
   renderGame();
-  const reality = `only ${pct(madeForUs)}, about 1 in 4, felt made for us (rated 4–5).`;
-
-  const count = countVerdict();
-  $('[data-reveal="count"]').innerHTML = count
-    ? `${verdict(...count)} You guessed ${guesses.count} of 10. Reality: ${reality}`
-    : `Only <mark class="hl">${pct(madeForUs)}</mark>, about 1 in 4, felt made for us (rated 4–5).`;
+  $('[data-reveal="count"]').innerHTML = `Only <mark class="hl">${pct(madeForUs)}</mark>, about 1 in 4, felt made for us (rated 4–5).`;
 
   $('[data-reveal="app-pick"]').innerHTML = guesses.app
     ? (guesses.app === "Tie" ? "You think they're <b>about the same</b>. Let's see." : `You picked <b>${guesses.app}</b>. Let's see if you're right.`)
@@ -168,18 +127,12 @@ function renderTwin() {
 // Act V: the scorecard.
 function renderScorecard() {
   const app = appVerdict();
-  const count = countVerdict();
   const twin = TWIN[guesses.twin];
   // One short line each: the answer itself is already on screen above.
   const rows = [
     {
       q: "Who knows you better?",
       a: app ? `${verdict(...app)} You said <b>${APP_NAME[guesses.app]}</b>.` : "You didn't guess.",
-    },
-    {
-      q: "Ads out of 10 that feel made for you",
-      a: (count ? `${verdict(...count)} You said <b>${guesses.count}</b>. ` : "")
-        + `We found <b>${(madeForUs * 10).toFixed(1)}</b>.`,
     },
     {
       q: "Which of us are you?",
@@ -190,10 +143,8 @@ function renderScorecard() {
 }
 
 $("#replay").addEventListener("click", () => {
-  guesses = { app: null, count: null, twin: null };
+  guesses = { app: null, twin: null };
   saveGuesses();
-  slider.value = 5;
-  renderGame();
   window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
 });
 renderReveals();
@@ -357,7 +308,7 @@ function activate(step) {
 // line that activates them, so their chart changes as you arrive.
 const navH = () => $(".site-nav").offsetHeight;
 const stops = [
-  { el: $(".opening"), label: "Your guesses" },
+  { el: $(".opening"), label: "Your guess" },
   ...$$(".scene, .chapter .step, .finale").map((node) => ({
     el: node,
     label: node.dataset.glide ?? (node.matches(".step")
@@ -404,7 +355,7 @@ const KEYS = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
 document.addEventListener("keydown", (event) => {
   const dir = KEYS[event.key];
   if (!dir || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-  // Leave arrow keys alone where they already do something (slider, selects, text fields).
+  // Leave arrow keys alone where they already do something (selects, text fields).
   if (event.target.closest("input, select, textarea, [contenteditable]")) return;
   event.preventDefault();
   glide(dir);
