@@ -10,7 +10,7 @@ import { renderFeed } from "./feed.js";
 import { createTreemap } from "./charts/treemap.js";
 import { createWordCloud } from "./charts/wordCloud.js";
 import { createWaffle } from "./charts/waffle.js";
-import { createFlow } from "./charts/flow.js";
+import { createStackedBars } from "./charts/stackedBars.js";
 import { createDumbbell } from "./charts/dumbbell.js";
 
 const ads = await d3.json("data/ads.json");
@@ -207,9 +207,9 @@ renderFeed(el("feed"), ads);
 const EVERYTHING = getState();
 const chapters = {
   categories: { view: createTreemap(el("chart-treemap"), { brands }), live: true },
-  interests: { view: createWaffle(el("chart-waffle"), { view: "relevance" }), waitForReveal: true },
+  interests: { view: createWaffle(el("chart-waffle")), waitForReveal: true },
   brands: { view: createWordCloud(el("chart-cloud"), { brands }), waitForReveal: true },
-  privacy: { view: createFlow(el("chart-flow")) },
+  privacy: { view: createStackedBars(el("chart-stacked")), waitForReveal: true },
   people: { view: createDumbbell(el("chart-dumbbell")) },
 };
 for (const [key, chapter] of Object.entries(chapters)) {
@@ -221,10 +221,21 @@ for (const [key, chapter] of Object.entries(chapters)) {
 const focusOn = (key) => (keys) => () => setFocus(key, keys);
 const STEPS = {
   categories: [["Finance"], null].map(focusOn("categories")),
-  interests: ["relevance", "match", "intrusive"].map((view) => () => chapters.interests.view.setView(view)),
-  brands: ["all", "instagram", "youtube", "all"].map((group) => () => chapters.brands.view.highlight(group)),
-  privacy: [[null], ["relevance", "r5"], ["connection", "talk"]]
-    .map(([column, key]) => () => chapters.privacy.view.follow(column, key)),
+  // Dots: back to both apps (the step numbers count every ad), then focus one waffle.
+  interests: [null, ["matched"], ["unmatched"]].map((keys) => () => {
+    chapters.interests.view.setApp("all");
+    setFocus("interests", keys);
+  }),
+  // Step 1 shows our top 3 brands only; from step 2 on, every brand is on the sphere.
+  brands: ["all", "instagram", "youtube", "all"].map((group, i) => () => {
+    chapters.brands.view.setView(i === 0 ? "top" : "all");
+    chapters.brands.view.highlight(group);
+  }),
+  // Stacked bars: which rating bars stay bright, and whether they're split by app (last step).
+  privacy: [null, ["r1"], ["r5"], null].map((keys, i) => () => {
+    chapters.privacy.view.setSplit(i === 3);
+    setFocus("privacy", keys);
+  }),
   people: [() => ["P4"], () => ["P2"], () => ["all", TWIN[guesses.twin]?.id].filter(Boolean)].map((keys) => () => {
     chapters.people.view.setMetric("avgRelevance");
     setFocus("people", keys());

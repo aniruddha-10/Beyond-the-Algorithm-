@@ -46,13 +46,13 @@ js/charts/*.js          one file per chart, one owner per file
 | Chart | File | RQ | Owner |
 |---|---|---|---|
 | Treemap: ad categories | `js/charts/treemap.js` | RQ1 | TBD |
-| 3D word cloud: brands, coloured by which app showed them more | `js/charts/wordCloud.js` | RQ1 | TBD |
+| 3D word cloud: brands, sized by ads and coloured by which app showed them more (opens on our top 3) | `js/charts/wordCloud.js` | RQ1 | TBD |
 | Dumbbell: each person, both platforms | `js/charts/dumbbell.js` | RQ4 | TBD |
 | Waffle: every ad as a dot, by interest match and relevance | `js/charts/waffle.js` | RQ2 | TBD |
-| Alluvial: connection → relevance → too personal | `js/charts/flow.js` | RQ3 | TBD |
+| Stacked bars: share of ads that felt too personal at each relevance rating | `js/charts/stackedBars.js` | RQ3 | TBD |
 | Story shell: chapters, steps, cards, styling | `js/main.js`, `js/*.js`, `css/` | n/a | TBD |
 
-All five charts are built. Story order: Act I treemap → waffle, Act II word cloud, then the gambling scene ("the ads nobody asked for"), Act III flow, Act IV dumbbell, then Act V: the answer to the opening question and your scorecard.
+All five charts are built. Story order: Act I treemap → waffle, Act II word cloud, then the gambling scene ("the ads nobody asked for"), Act III stacked bars, Act IV dumbbell, then Act V: the answer to the opening question and your scorecard.
 
 ## The chart contract
 
@@ -80,7 +80,7 @@ export function createMyChart(container) {
 
 - **Import D3 from `../d3.js`**, not from the CDN, so the version stays pinned in one place.
 - **Size:** inside `update`, size the svg from `plot.node().clientWidth` and `plot.node().clientHeight`, not once in setup. Each chart fills its chapter's pinned card (most of the screen on a laptop, about half a phone screen), so let rows and bars grow and shrink. Update controls and legend *before* measuring the plot.
-- **Story steps:** a step can dim everything except some elements: give them a `data-key` attribute (a category, a metric key, a participant) and list the keys in `STEPS` in `main.js`. For anything else, return a method from your chart (like `waffle.setView` or `flow.follow`) and call it from `STEPS`. The text for each step lives in `dashboard.html`.
+- **Story steps:** a step can dim everything except some elements: give them a `data-key` attribute (a category, a metric key, a participant) and list the keys in `STEPS` in `main.js`. For anything else, return a method from your chart (like `wordCloud.setView`) and call it from `STEPS`. The text for each step lives in `dashboard.html`.
 - **Animation:** when `animate` is true, transition from the previous values to the new ones (see `dumbbell.js`: it keeps a `previous` map and starts each marker from its old position). Nothing should move on its own, and `main.js` already turns `animate` off for visitors with reduced motion.
 - **Fonts:** body text and small uppercase labels are Inter, headings and big numbers Fraunces (`var(--font-sans)`, `--font-label`, `--font-serif` in `site.css`). SVG text inherits Inter from `.chart text`.
 - **Colours:** `platformColor(p)` and `relevanceColor(v)` from `theme.js`. Set them with `.style("fill", ...)`, not `.attr`, so the CSS variables (and dark mode) work. Don't introduce new colours without checking with the team.
@@ -140,4 +140,4 @@ Already enabled: Pages serves `main` / `/ (root)`. The site updates a minute or 
 
 ## GenAI note for the report
 
-The repo scaffold (data-prep script, filter bar, summary cards, shared state/metrics/theme modules, chart placeholders and this README) was generated with Claude Code, as were the intro page, the site theme and the scrolling story page. All five charts (treemap, 3D word cloud, dumbbell, waffle and the alluvial flow) were also generated with Claude Code, the last two from designs written by the team. List any other GenAI use in the Contributions section.
+The repo scaffold (data-prep script, filter bar, summary cards, shared state/metrics/theme modules, chart placeholders and this README) was generated with Claude Code, as were the intro page, the site theme and the scrolling story page. All five charts (treemap, 3D word cloud, dumbbell, waffle and the stacked bars) were also generated with Claude Code, the waffle and stacked bars from designs written by the team. List any other GenAI use in the Contributions section.
