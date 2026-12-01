@@ -69,7 +69,7 @@ const APP_NAME = { Instagram: "Instagram", YouTube: "YouTube", Tie: "“about th
 const verdict = (kind, text) => `<span class="verdict is-${kind}">${text}</span>`;
 
 function appVerdict() {
-  return { Instagram: ["half", "Half right"], Tie: ["half", "Half right"], YouTube: ["wrong", "Not this time"] }[guesses.app] ?? null;
+  return { Instagram: ["half", "Half right"], Tie: ["half", "Half right"], YouTube: ["wrong", "Not in our data"] }[guesses.app] ?? null;
 }
 
 function renderReveals() {
@@ -82,13 +82,13 @@ function renderReveals() {
 
   const app = appVerdict();
   const appText = {
-    Instagram: "You picked Instagram: it <b>felt</b> more personal, but it didn't match our interests any more often.",
-    YouTube: "You picked YouTube, but Instagram felt more personal, and both matched our interests equally.",
-    Tie: "You said “about the same”: they matched our interests equally, but Instagram felt more personal.",
+    Instagram: "You picked Instagram, and it did <b>feel</b> a little more personal to us. But neither app got it right often.",
+    YouTube: "You picked YouTube, but for us Instagram felt a little more personal.",
+    Tie: "You said “about the same”: close, but Instagram felt a little more personal to us.",
   };
   $('[data-reveal="app"]').innerHTML = app
     ? `${verdict(...app)} ${appText[guesses.app]}`
-    : "Instagram felt more personal, without matching our interests any more often.";
+    : "Instagram felt a little more personal to us.";
 
   const twin = TWIN[guesses.twin];
   $('[data-reveal="twin"]').innerHTML = twin
